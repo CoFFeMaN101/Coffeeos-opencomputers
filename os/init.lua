@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "1.05"
+local VERSION = "1.06"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -739,7 +739,7 @@ function drawBar()
   for _, w in ipairs(list) do if not seen[w] then row[#row + 1] = {w = w} end end
   local pins = 0
   for _, q in ipairs(row) do if q.a then pins = pins + 1 end end
-  local most = math.min(220, math.max(52, (W - 270 - pins * 46 - (mini and 390 or 0)) // math.max(1, #row - pins) - 8))
+  local most = math.min(220, math.max(52, (W - 270 - pins * 46 - (mini and 422 or 0)) // math.max(1, #row - pins) - 8))
   for _, q in ipairs(row) do
     local w = q.w
     if q.a then
@@ -760,20 +760,21 @@ function drawBar()
   end
   if mini then
     -- the radio while its window is put away
-    local s, width = mini:mini(), 372
+    local s, width = mini:mini(), 404
     local ink = theme.light and 0x000000 or 0xFFFFFF
     x = W - 200 - width
     v.fill(x, 8, width, 36, ink, 0.09, 9)
     appIcon(mini.app, x + 8, 13, 26)
     v.text(x + 42, 17, fit(s.text, 158, 14), theme.text, 14)
     local function key(cx, f, paint) paint(cx, 26) barHits[#barHits + 1] = {cx - 15, 8, 30, 36, f = f} end
-    key(x + 220, s.toggle, function(cx, cy) if s.on then v.fill(cx - 6, cy - 7, 4, 14, theme.text) v.fill(cx + 2, cy - 7, 4, 14, theme.text) else v.polygon(theme.text, 1, cx - 5, cy - 8, cx + 8, cy, cx - 5, cy + 8) end end)
-    key(x + 252, s.next, function(cx, cy) v.polygon(theme.text, 1, cx - 7, cy - 7, cx + 3, cy, cx - 7, cy + 7) v.fill(cx + 4, cy - 7, 3, 14, theme.text) end)
-    v.polygon(theme.dim, 1, x + 276, 23, x + 280, 23, x + 285, 18, x + 285, 34, x + 280, 29, x + 276, 29)
-    v.fill(x + 294, 24, 64, 4, ink, 0.25, 2)
-    if s.loud > 2 then v.fill(x + 294, 24, 64 * s.loud / 100, 4, theme.accent2, 1, 2) end
-    v.circle(x + 294 + 64 * s.loud / 100, 26, 5, theme.accent2)
-    for i = 0, 8 do barHits[#barHits + 1] = {x + 290 + i * 8, 8, 8, 36, f = function() s.volume(i * 12.5) end} end
+    key(x + 220, s.back, function(cx, cy) v.polygon(theme.text, 1, cx + 7, cy - 7, cx - 3, cy, cx + 7, cy + 7) v.fill(cx - 7, cy - 7, 3, 14, theme.text) end)
+    key(x + 252, s.toggle, function(cx, cy) if s.on then v.fill(cx - 6, cy - 7, 4, 14, theme.text) v.fill(cx + 2, cy - 7, 4, 14, theme.text) else v.polygon(theme.text, 1, cx - 5, cy - 8, cx + 8, cy, cx - 5, cy + 8) end end)
+    key(x + 284, s.next, function(cx, cy) v.polygon(theme.text, 1, cx - 7, cy - 7, cx + 3, cy, cx - 7, cy + 7) v.fill(cx + 4, cy - 7, 3, 14, theme.text) end)
+    v.polygon(theme.dim, 1, x + 308, 23, x + 312, 23, x + 317, 18, x + 317, 34, x + 312, 29, x + 308, 29)
+    v.fill(x + 326, 24, 64, 4, ink, 0.25, 2)
+    if s.loud > 2 then v.fill(x + 326, 24, 64 * s.loud / 100, 4, theme.accent2, 1, 2) end
+    v.circle(x + 326 + 64 * s.loud / 100, 26, 5, theme.accent2)
+    for i = 0, 8 do barHits[#barHits + 1] = {x + 322 + i * 8, 8, 8, 36, f = function() s.volume(i * 12.5) end} end
     barHits[#barHits + 1] = {x, 8, 204, 36, window = mini}
   end
   shownClock = clock()

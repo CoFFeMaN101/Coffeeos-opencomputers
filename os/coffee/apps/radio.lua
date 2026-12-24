@@ -49,7 +49,7 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
 
   -- on the bar, while the window is put away
   function w:mini()
-    return {on = self.id ~= nil, loud = loud, toggle = toggle, next = function() step(1) end, volume = function(n) setLoud(n) keep() end,
+    return {on = self.id ~= nil, loud = loud, toggle = toggle, next = function() step(1) end, back = function() step(-1) end, volume = function(n) setLoud(n) keep() end,
       text = self.fail or self.id and self.live and self.song or list[self.at] and list[self.at][1] or "Радіо"}
   end
   function w:playing() return self.id ~= nil and self.live end

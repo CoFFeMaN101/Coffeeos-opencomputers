@@ -1,9 +1,6 @@
-version=1.05
+version=1.06
 mod=1.0.5
-news=Оновлення CoffeeOS з GitHub кнопкою в налаштуваннях
-news=Реплікатор показує і матерію, і енергію
-news=Вікна тягнуться за будь-який край
-news=Гучність звуку настроюється на відстань до 500 блоків
+news=Кнопка «назад» у маленькому плеєрі радіо на панелі
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 22683 192395e7 os/coffee/apps/energy.lua coffee/apps/energy.lua
@@ -16,7 +13,7 @@ file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
 file 24952 565116ea 1.21.1/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
-file 10847 0e1bf357 os/coffee/apps/radio.lua coffee/apps/radio.lua
+file 10879 ebb4fce7 os/coffee/apps/radio.lua coffee/apps/radio.lua
 file 17135 175e8d00 os/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
 file 6125 458308f9 os/coffee/apps/stock.lua coffee/apps/stock.lua
@@ -27,5 +24,5 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 4 d2f5d9e2 os/coffee/version coffee/version
-file 100395 4411f49b os/init.lua init.lua
+file 4 4bfc8858 os/coffee/version coffee/version
+file 100553 b4e59358 os/init.lua init.lua
