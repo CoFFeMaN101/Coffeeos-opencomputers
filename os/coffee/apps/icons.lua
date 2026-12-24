@@ -1,0 +1,154 @@
+-- The pictures of programs and files, drawn in a square of 64 by 64 and made as big as needed.
+local v = ...
+local W = 0xFFFFFF
+
+local function shade(c, k)
+  local r = 0
+  for i = 0, 2 do local q = c >> i * 8 & 255 r = r | math.floor(k > 0 and q + (255 - q) * k or q * (1 + k)) << i * 8 end
+  return r
+end
+return function(id, x, y, size, tint)
+  local k = size / 64
+  local function F(a, b, w, h, c, al, r) v.fill(x + a * k, y + b * k, math.max(1, w * k), math.max(1, h * k), c, al or 1, math.floor((r or 0) * k + 0.5)) end
+  local function G(a, b, w, h, c, d, r) v.gradient(x + a * k, y + b * k, w * k, h * k, c, d, true, math.floor((r or 0) * k + 0.5)) end
+  local function C(a, b, r, c, al) local q = math.max(1, r * k) v.fill(x + a * k - q, y + b * k - q, q * 2, q * 2, c, al or 1, math.ceil(q)) end
+  local function T(t) return math.max(1, math.floor(t * k + 0.5)) end
+  local function L(a, b, c, d, col, t, al) v.line(x + a * k, y + b * k, x + c * k, y + d * k, col, T(t or 3), al or 1) end
+  local function O(a, b, w, h, c, t, r, al) v.outline(x + a * k, y + b * k, w * k, h * k, c, T(t or 3), math.floor((r or 0) * k + 0.5), al or 1) end
+  local function P(c, al, ...) local p = {...} for i = 1, #p do p[i] = math.floor((i % 2 == 1 and x or y) + p[i] * k + 0.5) end v.polygon(c, al, table.unpack(p)) end
+  local function tile(a, b) if tint then a, b = shade(tint, 0.22), shade(tint, -0.22) end G(2, 2, 60, 60, a, b, 15) end
+
+  if id == "site" then
+    tile(0x8A93A3, 0x4B5563)
+    O(8, 8, 48, 48, W, 2, 24, 0.35)
+  elseif id == "todo" then
+    tile(0x57B8F0, 0x2B6FC2)
+    F(14, 11, 36, 42, W, 1, 5)
+    for i = 0, 2 do
+      O(19, 18 + i * 11, 7, 7, 0x2B6FC2, 2, 2) F(30, 20 + i * 11, 15, 3, 0xA9BBD0, 1, 1)
+      if i < 2 then L(20, 21 + i * 11, 22, 24 + i * 11, 0x3E9E6B, 2.5) L(22, 24 + i * 11, 27, 17 + i * 11, 0x3E9E6B, 2.5) end
+    end
+  elseif id == "printer" then
+    tile(0x8FA3BD, 0x4A5C78)
+    F(19, 10, 26, 16, W, 1, 2) F(11, 23, 42, 20, 0x2A3444, 1, 5) C(46, 29, 2, 0x67D38A)
+    F(18, 36, 28, 17, W, 1, 2) for i = 0, 2 do F(22, 40 + i * 4, i == 2 and 12 or 20, 2, 0x8B96A8) end
+  elseif id == "print3d" then
+    tile(0xF08A5B, 0xA8432F)
+    P(0xFFE9DC, 1, 32, 13, 50, 22, 32, 31, 14, 22) P(0xF7C3A8, 1, 14, 22, 32, 31, 32, 52, 14, 43) P(0xD98F72, 1, 50, 22, 32, 31, 32, 52, 50, 43)
+    L(14, 29, 32, 38, 0xA8432F, 1.5, 0.6) L(14, 36, 32, 45, 0xA8432F, 1.5, 0.6) L(50, 29, 32, 38, 0x7A2C1E, 1.5, 0.6) L(50, 36, 32, 45, 0x7A2C1E, 1.5, 0.6)
+  elseif id == "web" then
+    tile(0x45C4D6, 0x2467C9)
+    C(32, 32, 20, W, 0.18)
+    O(12, 12, 40, 40, W, 3, 20)
+    local p = {}
+    for i = 0, 20 do
+      local a = math.pi * 2 * i / 20
+      p[#p + 1] = {32 + 9 * math.cos(a), 32 + 19 * math.sin(a)}
+      if i > 0 then L(p[i][1], p[i][2], p[i + 1][1], p[i + 1][2], W, 2.5) end
+    end
+    L(13, 32, 51, 32, W, 2.5) L(17, 22, 47, 22, W, 2) L(17, 42, 47, 42, W, 2)
+  elseif id == "files" then
+    tile(0xF6C65B, 0xD98A2B)
+    F(13, 17, 18, 10, 0xFFF1CF, 1, 4)
+    F(13, 21, 38, 26, 0xFFE3A3, 1, 4)
+    G(11, 27, 42, 22, 0xFFFFFF, 0xFFEFC9, 5)
+  elseif id == "notes" then
+    tile(0xF0A35A, 0xC2622C)
+    F(16, 12, 30, 40, W, 1, 4)
+    for i = 0, 4 do F(21, 20 + i * 6, i == 4 and 11 or 20, 2.4, 0xB9A89A) end
+    P(0x3A2A20, 1, 52, 26, 57, 31, 40, 48, 33, 50, 35, 43)
+    P(0xF7D26A, 1, 50, 28, 55, 33, 41, 46, 37, 41)
+  elseif id == "paint" then
+    tile(0x7C6BF0, 0x4A3BC2)
+    C(30, 33, 20, 0xFFF6E8)
+    C(37, 42, 5.5, 0x6353D9)
+    C(20, 28, 4.5, 0xE5534B) C(30, 21, 4.5, 0xF2B632) C(41, 26, 4.5, 0x3FAE6B) C(20, 40, 4.5, 0x3F8AE0)
+    L(56, 10, 42, 30, 0x2C2350, 6) L(56, 10, 44, 27, 0xF0C27B, 4)
+  elseif id == "calc" then
+    tile(0x5AD08C, 0x23875A)
+    F(16, 10, 32, 44, 0x17382A, 1, 6)
+    F(20, 14, 24, 9, 0xBFF3D6, 1, 2)
+    for r = 0, 2 do for c = 0, 2 do F(20 + c * 8.6, 27 + r * 8, 6.8, 6, c == 2 and 0xF2B632 or W, 1, 2) end end
+  elseif id == "mines" then
+    tile(0xA58BF2, 0x6B46C1)
+    for i = 0, 3 do local a = math.pi * i / 4 L(30 - 19 * math.cos(a), 35 - 19 * math.sin(a), 30 + 19 * math.cos(a), 35 + 19 * math.sin(a), 0x1E1633, 4) end
+    C(30, 35, 14, 0x1E1633) C(25, 30, 4, W, 0.75)
+    L(41, 24, 48, 16, 0xE8DAB0, 3) C(49, 14, 4, 0xF7A531) C(49, 14, 2, 0xFFF1A8)
+  elseif id == "snake" then
+    tile(0x3B4252, 0x20242E)
+    for _, s in ipairs {{12, 42, 28, 9}, {31, 28, 9, 23}, {31, 28, 21, 9}, {43, 16, 9, 21}} do F(s[1], s[2], s[3], s[4], 0x67D38A, 1, 4) end
+    C(47.5, 18, 6, 0x9BF0B4) C(45.5, 16.5, 1.5, 0x15181F) C(49.8, 16.5, 1.5, 0x15181F)
+    C(19, 22, 6, 0xE5534B) L(19, 17, 22, 12, 0x67D38A, 2.5)
+  elseif id == "term" then
+    tile(0x3A3F4A, 0x15171C)
+    F(9, 11, 46, 42, 0x0C0E12, 1, 6)
+    L(16, 22, 25, 30, 0x7CF29A, 4) L(25, 30, 16, 38, 0x7CF29A, 4) L(29, 40, 42, 40, W, 4)
+  elseif id == "settings" then
+    tile(0x98A2B3, 0x4B5563)
+    local p = {}
+    for i = 0, 7 do
+      for _, q in ipairs {{-0.21, 15}, {-0.14, 21}, {0.14, 21}, {0.21, 15}} do
+        local a = math.pi * i / 4 + q[1]
+        p[#p + 1] = 32 + q[2] * math.cos(a) p[#p + 1] = 32 + q[2] * math.sin(a)
+      end
+    end
+    P(W, 1, table.unpack(p))
+    C(32, 32, 7, 0x67717F)
+  elseif id == "system" then
+    tile(0x4FB9A0, 0x1F6F78)
+    F(10, 14, 44, 30, 0x0E2C30, 1, 5)
+    local p = {15, 30, 22, 30, 26, 21, 32, 38, 37, 26, 40, 30, 49, 30}
+    for i = 1, #p - 3, 2 do L(p[i], p[i + 1], p[i + 2], p[i + 3], 0x8CF5C8, 3) end
+    F(28, 44, 8, 5, W) F(20, 48, 24, 4, W, 1, 2)
+  elseif id == "energy" then
+    tile(0xF3B63F, 0xC9632A)
+    F(13, 18, 34, 28, W, 1, 6) F(47, 27, 5, 10, W, 1, 2)
+    P(0xC9632A, 1, 33, 21, 22, 34, 30, 34, 27, 43, 38, 30, 30, 30)
+  elseif id == "stock" then
+    tile(0xC79A6B, 0x7E5533)
+    F(13, 18, 38, 30, 0xF3DFC4, 1, 4) F(13, 18, 38, 11, 0xFFFFFF, 0.55, 4) L(13, 29, 51, 29, 0x7E5533, 2.5)
+    F(28, 25, 8, 10, 0xE0A63A, 1, 2) C(32, 31, 1.6, 0x5A3B1F)
+  elseif id == "guard" then
+    tile(0x6C93D6, 0x334E87)
+    P(W, 1, 32, 11, 49, 17, 49, 32, 43, 44, 32, 53, 21, 44, 15, 32, 15, 17)
+    P(0x4C6FA8, 1, 32, 16, 45, 20, 45, 32, 40, 41, 32, 48, 24, 41, 19, 32, 19, 20)
+    L(25, 32, 30, 38, W, 3.5) L(30, 38, 40, 25, W, 3.5)
+  elseif id == "store" then
+    tile(0x5DC98B, 0x2B7D55)
+    P(W, 1, 15, 24, 49, 24, 46, 51, 18, 51)
+    L(24, 27, 25, 18, W, 3) L(25, 18, 32, 14, W, 3) L(32, 14, 39, 18, W, 3) L(39, 18, 40, 27, W, 3)
+    P(0x2B7D55, 1, 32, 44, 24, 35, 29, 35, 29, 28, 35, 28, 35, 35, 40, 35)
+  elseif id == "center" then
+    tile(0xA3ACBC, 0x5F6878)
+    C(32, 25, 11, W) F(21, 25, 22, 15, W) F(16, 39, 32, 5, W, 1, 2) C(32, 47, 4, W)
+  elseif id == "view" then
+    tile(0x8C7BF2, 0x4A3BC2)
+    F(13, 17, 38, 30, W, 1, 4) P(0x5BB98B, 1, 16, 44, 27, 29, 34, 38, 39, 32, 48, 44) C(40, 25, 3.5, 0xF2B632)
+  elseif id == "radio" then
+    tile(0xE06BA6, 0x8A3F9C)
+    L(20, 21, 44, 12, W, 2.5) F(12, 21, 40, 28, W, 1, 6) C(24, 35, 8, 0x8A3F9C) C(24, 35, 3, W) F(37, 28, 10, 3, 0x8A3F9C) F(37, 34, 10, 3, 0x8A3F9C) C(39, 43, 2.4, 0x8A3F9C) C(46, 43, 2.4, 0x8A3F9C)
+  elseif id == "tetris" then
+    tile(0x3A3F4D, 0x1D2029)
+    F(12, 38, 12, 12, 0x4C8DDE, 1, 2) F(25, 38, 12, 12, 0x4C8DDE, 1, 2) F(38, 38, 12, 12, 0xE7A867, 1, 2) F(38, 25, 12, 12, 0xE7A867, 1, 2) F(12, 25, 12, 12, 0x4C8DDE, 1, 2) F(25, 12, 12, 12, 0x9B6FD8, 1, 2)
+  elseif id == "g2048" then
+    tile(0xF0CB45, 0xD9A02A)
+    F(13, 13, 18, 18, 0xEEE4DA, 1, 4) F(33, 13, 18, 18, 0xF2B179, 1, 4) F(13, 33, 18, 18, 0xF65E3B, 1, 4) F(33, 33, 18, 18, W, 1, 4)
+  elseif id == "ask" then
+    tile(0xE7A867, 0xB86B2C)
+    F(28, 14, 8, 24, W, 1, 4) C(32, 47, 4.5, W)
+  -- files
+  elseif id == "dir" then
+    F(5, 13, 26, 14, 0xD9A441, 1, 5) F(5, 18, 54, 34, 0xD9A441, 1, 6) G(5, 24, 54, 29, 0xF6CD6F, 0xE9B04A, 6)
+  elseif id == "disk" then
+    G(6, 16, 52, 34, 0xB8C0CC, 0x7C8593, 7) F(12, 40, 26, 3, 0x3D4450, 0.7, 1) C(48, 41, 3.5, 0x67D38A)
+  elseif id == "floppy" then
+    G(9, 8, 46, 48, 0x7C5BD0, 0x4F3795, 6) F(20, 8, 24, 16, 0xD5DAE3, 1, 2) F(35, 11, 5, 10, 0x4F3795) F(16, 32, 32, 24, 0xF4F1FA, 1, 3)
+  elseif id == "text" or id == "lua" or id == "picture" or id == "file" then
+    P(0xE8ECF2, 1, 13, 5, 40, 5, 53, 18, 53, 59, 13, 59)
+    P(0xB4BDCB, 1, 40, 5, 53, 18, 40, 18)
+    if id == "lua" then G(8, 32, 38, 20, 0x3F7BE0, 0x2450A8, 5) C(33, 42, 6, W) C(43, 34, 4, 0x8DB2F5)
+    elseif id == "picture" then P(0x5BB98B, 1, 17, 52, 28, 34, 36, 45, 41, 39, 49, 52) C(41, 28, 4.5, 0xF2B632)
+    else for i = 0, 3 do F(20, 26 + i * 7, i == 3 and 14 or 26, 3, 0x8B96A8) end end
+  else return false end
+  return true
+end
