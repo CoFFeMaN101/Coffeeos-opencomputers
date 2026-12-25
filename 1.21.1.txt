@@ -1,21 +1,25 @@
-version=1.08
+version=1.10
 mod=1.0.7
-news=Нова програма «Дім»: світло й важелі з монітора
-news=Світло саме вмикається вночі, коли хтось поруч або за рівнем енергії
-news=Вимикачі можна розкласти по кімнатах
+news=Голограма: ялинка з гірляндою, 3D-модель твоєї бази, заряд сховищ і годинник
+news=Радар: хто рухається біля датчика руху
+news=Реплікатор: вибір зі зразків і черга з монітора (мод 1.1.0, гра 1.12.2)
+news=Дім: ворота й машини через редстоун-блок або плату
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
-file 30824 735c3418 os/coffee/apps/energy.lua coffee/apps/energy.lua
+file 2812 a637ea88 os/coffee/apps/drone.lua coffee/apps/drone.lua
+file 35281 c23b2b13 os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 5111 a9f6d53a os/coffee/apps/guard.lua coffee/apps/guard.lua
-file 9864 87598be4 os/coffee/apps/home.lua coffee/apps/home.lua
-file 8630 a2ccb2d3 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 8473 0d62a0b4 os/coffee/apps/holo.lua coffee/apps/holo.lua
+file 13336 7575b97c os/coffee/apps/home.lua coffee/apps/home.lua
+file 9340 985ef340 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
 file 24952 565116ea 1.21.1/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
+file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
 file 10879 ebb4fce7 os/coffee/apps/radio.lua coffee/apps/radio.lua
 file 17135 175e8d00 os/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
@@ -27,5 +31,5 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 4 ac44a55f os/coffee/version coffee/version
-file 100968 b5f3be6b os/init.lua init.lua
+file 4 bb841c2c os/coffee/version coffee/version
+file 101525 fb513d2a os/init.lua init.lua

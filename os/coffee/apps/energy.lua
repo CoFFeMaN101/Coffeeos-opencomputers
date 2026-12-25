@@ -279,6 +279,71 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     v.clip(x, y, width, height)
   end
 
+  -- what a replicator makes, one thing after another
+  local function amount(n) return (string.format(n < 1 and "%.3f" or n < 100 and "%.1f" or "%.0f", n):gsub("(%..-)0+$", "%1"):gsub("%.$", ""):gsub("%.", ",")) end
+  local function order(d, x, y, width, height)
+    if not w.know or w.know.id ~= d.id or computer.uptime() > w.know.till then w.know = {id = d.id, till = computer.uptime() + 5, list = call("replicator", d.id, "patterns")} end
+    local list = w.know.list
+    if not list then C.middle(x, y + height / 2 - 20, width, 30, d.state == "far" and "Далеко: чанк не завантажений" or "Реплікатор не відповідає", theme.dim, 18) return end
+    local side = 290
+    local lw = width - side - 16
+    v.text(x, y, "Що зробити", theme.text, 16, "bold")
+    if #list == 0 then v.text(x, y + 30, "Немає зразків. Постав поруч сховище зразків.", theme.dim, 15) end
+    local cw = math.max(150, lw // math.max(1, lw // 190))
+    local cols = math.max(1, lw // cw)
+    local rows = math.max(1, (height - 28) // 58)
+    w.most = math.max(0, math.ceil(#list / cols) - rows)
+    w.top = math.max(0, math.min(w.top or 0, w.most))
+    for i = 1, math.min(#list - w.top * cols, rows * cols) do
+      local p = list[i + w.top * cols]
+      local px, py = x + (i - 1) % cols * cw, y + 28 + (i - 1) // cols * 58
+      v.fill(px, py, cw - 8, 50, theme.title, 1, 9)
+      v.item(px + 8, py + 9, 32, p.id)
+      v.text(px + 48, py + 7, C.fit(p.name, cw - 64, 14, "bold"), theme.text, 14, "bold")
+      v.text(px + 48, py + 27, amount(p.need) .. " mB", theme.dim, 13)
+      C.hit(w, px, py, cw - 8, 50, function(_, mx, my)
+        local function add(n) local ok, why = call("replicator", d.id, "add", i + w.top * cols, n) if not ok then C.message("Не вийшло", why or "Спробуй ще раз") end C.devices(true) C.draw(w) end
+        local l = {}
+        for _, n in ipairs {1, 5, 10, 32, 64} do l[#l + 1] = {n .. " шт.  (" .. amount(p.need * n) .. " mB)", function() add(n) end} end
+        l[#l + 1] = {"Інша кількість…", function() C.ask {title = p.name, text = "Скільки зробити?", input = "", done = function(t) local n = tonumber(t) if n and n >= 1 then add(n // 1) end end} end}
+        local ax, ay = C.at(w, mx, my)
+        C.popup(ax, ay, l)
+      end)
+    end
+    -- the queue
+    local qx = x + width - side
+    v.fill(qx - 8, y - 4, side + 8, height, theme.panel, 1, 10)
+    local q = d.queue or {}
+    local need = 0
+    if d.mode ~= "stopped" and d.need then need = d.need * (1 - (d.progress or 0)) end
+    v.text(qx + 6, y + 6, "Черга", theme.text, 16, "bold")
+    if #q > 0 or d.mode ~= "stopped" then C.press(w, qx + side - 98, y + 1, 90, 28, "Зупинити", function() call("replicator", d.id, "stop") C.devices(true) C.draw(w) end, theme.title, theme.red) end
+    local ry = y + 40
+    if d.pattern and d.mode ~= "stopped" then
+      v.text(qx + 6, ry, C.fit("Зараз: " .. d.pattern, side - 20, 14, "bold"), theme.green, 14, "bold")
+      v.fill(qx + 6, ry + 21, side - 20, 6, theme.field, 1, 3)
+      local k = (side - 20) * (d.progress or 0)
+      if k >= 6 then v.fill(qx + 6, ry + 21, k, 6, theme.green, 1, 3) end
+      ry = ry + 38
+    elseif #q == 0 then v.text(qx + 6, ry, "Порожньо", theme.dim, 15) ry = ry + 28 end
+    local bottom = y + height - 74
+    for i, j in ipairs(q) do
+      need = need + j.need * j.left
+      if ry + 38 <= bottom then
+        v.item(qx + 6, ry + 2, 28, j.id)
+        v.text(qx + 42, ry + 7, C.fit(string.format("%d × %s", j.left, j.name), side - 86, 14), theme.text, 14)
+        C.press(w, qx + side - 38, ry + 3, 28, 26, "×", function() call("replicator", d.id, "remove", i) C.devices(true) C.draw(w) end, theme.field, theme.red)
+        ry = ry + 38
+      end
+    end
+    if need > 0 then
+      v.text(qx + 6, bottom + 8, "Треба матерії: " .. amount(need) .. " mB", theme.text, 14)
+      local has = d.fluid or 0
+      v.text(qx + 6, bottom + 28, "Є в баку: " .. short(has) .. " mB", has < need and theme.accent2 or theme.dim, 14)
+      if d.uuSpeed and d.uuSpeed > 0 then v.text(qx + 6, bottom + 48, "Готово через " .. long(need / d.uuSpeed) .. (has < need and ", якщо вистачить" or ""), theme.dim, 14) end
+    end
+  end
+
   local function details(d, x, y, width, height)
     C.press(w, x + 14, y + 12, 38, 34, "←", function() w.pick = nil C.draw(w) end, theme.title, theme.text)
     v.clip(x + 60, y, width - 580, 60)
@@ -311,12 +376,12 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     local s, sc = status(d)
     v.text(left, y + 94, s, sc, 16)
     bar(x + 22, y + 126, width - 44, 14, part, color)
-    if d.kind == "reactor" then
-      for i, t in ipairs {"Компоненти", "Графік"} do
+    if d.kind == "reactor" or d.replicator and d.uuSpeed then
+      for i, t in ipairs {d.replicator and "Черга" or "Компоненти", "Графік"} do
         local on = (w.graph and 2 or 1) == i
         C.press(w, x + width - 22 - (3 - i) * 124, y + 64, 118, 32, t, function() w.graph = i == 2 C.draw(w) end, on and theme.accent or theme.title, on and 0xFFFFFF or theme.text)
       end
-      if not w.graph then parts(d, x + 22, y + 156, width - 44, height - 168) v.clip(x, y, width, height) return end
+      if not w.graph then (d.replicator and order or parts)(d, x + 22, y + 156, width - 44, height - 168) v.clip(x, y, width, height) return end
     end
 
     -- the graph: the last half an hour

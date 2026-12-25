@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "1.08"
+local VERSION = "1.10"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -1377,6 +1377,7 @@ function message(title, text) return open(dialog, {title = title, text = text}) 
 local user, wanted
 local lastTouch = 0
 coffee = {
+  jobs = {},
   user = function() return user end,
   v = v, theme = theme, fs = fs, settings = settings, accents = accents, wallpapers = wallpapers, version = VERSION, picture = picture,
   inside = inside, middle = middle, hit = hit, press = press, draw = draw, open = open, close = close, message = message, beep = beep,
@@ -1438,6 +1439,9 @@ coffee.catalog = {
   energy = {"Пристрої", "Реактор, МФСУ, генератори, графіки"},
   stock = {"Склад", "Що й скільки лежить у скринях"},
   home = {"Дім", "Світло, важелі й автоматика"},
+  drone = {"Дрон", "Політ від першої особи"},
+  holo = {"Голограма", "Ялинка, модель бази, заряд і годинник"},
+  radar = {"Радар", "Хто рухається біля датчика"},
   guard = {"Охорона", "Хто приходив і хто відкривав скрині"},
   notes = {"Нотатки", "Редактор текстів і програм"},
   todo = {"Список справ", "Спільні справи з галочками й карткою на столі"},
@@ -1451,7 +1455,7 @@ coffee.catalog = {
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
   snake = {"Змійка", "Їж яблука й не врізайся"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
 function coffee.install(id)
   if byId(id) or not coffee.catalog[id] then return true end
@@ -1823,10 +1827,12 @@ function on.hd_devices()
   for _, w in ipairs(windows) do if w.app.id == id then draw(w) return end end
   notify("Нові пристрої", coffee.has(id) and "Дивись у програмі " .. name or "Натисни, щоб встановити " .. name, id)
 end
+function on.motion(...) if coffee.motion then coffee.motion(...) end end
 function on.hd_alarm(_, id, name, what, value, who)
   if what == "guest" then notify(who .. " поруч", name .. ", за " .. math.floor(value + 0.5) .. " блоків", "guard") beep(900, 0.1) beep(700, 0.15) return
   elseif what == "chest" then notify("Відкрили: " .. name, who, "guard") beep(700, 0.1) return
   elseif what == "rods" then notify("Стрижні закінчуються", name .. ": ще " .. long(value), "energy", id) beep(500, 0.2) return
+  elseif what == "made" then notify("Черга готова", name .. ": " .. who, "energy", id) beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return
   elseif what == "norods" then notify("Реактор без стрижнів", name, "energy", id) beep(300, 0.3) return end
   local p = math.floor(value * 100)
@@ -2118,6 +2124,7 @@ while running do
     end
     if now >= nextTick then
       nextTick = now + 1
+      for _, j in pairs(coffee.jobs) do try(nil, j) end
       local max = computer.maxEnergy()
       local part = max > 0 and computer.energy() / max or 1
       -- left alone: the screen locks itself, but not while something is playing

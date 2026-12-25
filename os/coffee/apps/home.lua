@@ -1,5 +1,5 @@
 local C = ...
-local v, theme = C.v, C.theme
+local v, theme, component = C.v, C.theme, component
 
 -- switches of the furniture mod and levers, by rooms; what turns them by itself works in the monitor, even with the computer off
 return {name = "Дім", color = 0xF2B84B, new = function()
@@ -7,14 +7,62 @@ return {name = "Дім", color = 0xF2B84B, new = function()
   local LIT = 0xFFC94D
   local TH, HEAD, GAP = 92, 40, 10
 
+  -- sides of the redstone block or card of OpenComputers; names and rooms are kept in the settings: address:side|name|room;
+  local SIDES, CARD = {"знизу", "зверху", "північ", "південь", "захід", "схід"}, {"знизу", "зверху", "ззаду", "спереду", "справа", "зліва"}
+  local function outputs()
+    local l = {}
+    for a, s, n, r in (C.settings.redstone or ""):gmatch("([%x-]+):(%d)|([^|;]*)|([^|;]*);") do l[#l + 1] = {id = a .. ":" .. s, address = a, side = tonumber(s), name = n, group = r, kind = "switch", wire = true} end
+    return l
+  end
+  local function keep(l)
+    local t = {}
+    for _, o in ipairs(l) do t[#t + 1] = o.id .. "|" .. o.name:gsub("[|;\n]", " ") .. "|" .. o.group:gsub("[|;\n]", " ") .. ";" end
+    C.settings.redstone = table.concat(t)
+    C.saveSettings()
+    C.draw(w)
+  end
+  local function edit(id, f) local l = outputs() for i, o in ipairs(l) do if o.id == id then if f(o) == false then table.remove(l, i) end break end end keep(l) end
+  local function all()
+    local l = {table.unpack(C.devices())}
+    for _, o in ipairs(outputs()) do
+      local ok, n = pcall(component.invoke, o.address, "getOutput", o.side)
+      o.state, o.active = ok and "ok" or "gone", ok and n > 0
+      l[#l + 1] = o
+    end
+    return l
+  end
+  local function wire(mx, my)
+    local x, y = C.at(w, mx, my)
+    local l, have = {}, {}
+    for _, o in ipairs(outputs()) do have[o.id] = true end
+    for a in component.list("redstone", true) do
+      local card = component.slot(a) >= 0
+      for s = 0, 5 do
+        if not have[a .. ":" .. s] and #l < 18 then l[#l + 1] = {(card and "Плата: " or "Блок: ") .. (card and CARD or SIDES)[s + 1], function()
+          C.ask {title = "Вихід редстоуну", text = "Як назвати? Наприклад, «Ворота»:", input = "", done = function(t)
+            if not t:find("%S") then return end
+            local q = outputs() q[#q + 1] = {id = a .. ":" .. s, name = t, group = "Редстоун"} keep(q)
+          end}
+        end} end
+      end
+    end
+    C.popup(x, y, l)
+  end
+
   local function find(id) for _, d in ipairs(C.devices()) do if d.id == id then return d end end end
   local function done() C.devices(true) C.draw(w) end
   local function turn(what, on)
+    local ids, wires = {}, 0
+    for _, id in ipairs(type(what) == "table" and what or {what}) do
+      if type(id) == "string" then local a, s = id:match("(.+):(%d)") if pcall(component.invoke, a, "setOutput", tonumber(s), on and 15 or 0) then wires = wires + 1 end else ids[#ids + 1] = id end
+    end
+    if #ids == 0 then if wires == 0 then C.notify("Не вийшло", "Редстоун-блок не відповідає", "home") end C.draw(w) return end
+    what = ids
     local n = C.monitor("setSwitch", what, on) or 0
     if n == 0 then C.notify("Не вийшло", "Вимикач далеко або його вже немає", "home") end
     done()
   end
-  local function change(d, name, group) C.monitor("setDevice", d.id, name, group) done() end
+  local function change(d, name, group) if d.wire then edit(d.id, function(o) o.name, o.group = name, group end) return end C.monitor("setDevice", d.id, name, group) done() end
   local function rule(d, ...) C.monitor("setRule", d.id, ...) done() end
 
   local function energy(d, x, y)
@@ -53,7 +101,7 @@ return {name = "Дім", color = 0xF2B84B, new = function()
   end
   local function room(d, x, y)
     local l, seen = {}, {}
-    for _, o in ipairs(C.devices()) do
+    for _, o in ipairs(all()) do
       if o.kind == "switch" and not seen[o.group] then seen[o.group] = true l[#l + 1] = {o.group, function() change(d, d.name, o.group) end, dot = o.group == d.group and theme.accent2 or theme.line} end
     end
     l[#l + 1] = false
@@ -62,6 +110,14 @@ return {name = "Дім", color = 0xF2B84B, new = function()
   end
   local function menu(d, mx, my)
     local x, y = C.at(w, mx, my)
+    if d.wire then
+      C.popup(x, y, {
+        {"Назва…", function() C.ask {title = "Перейменувати", text = "Нова назва:", input = d.name, done = function(t) if t:find("%S") then change(d, t, d.group) end end} end},
+        {"Кімната…", function() room(d, x, y) end},
+        {"Прибрати", function() turn(d.id, false) edit(d.id, function() return false end) end},
+      })
+      return
+    end
     C.popup(x, y, {
       {"Автоматично…", function() auto(d, x, y) end},
       {"Назва…", function() C.ask {title = "Перейменувати", text = "Нова назва:", input = d.name, done = function(t) if t:find("%S") then change(d, t, d.group) end end} end},
@@ -97,7 +153,7 @@ return {name = "Дім", color = 0xF2B84B, new = function()
     v.text(x + 60, y + 14, C.fit(d.name, tw - 60 - 40, 16, "bold"), theme.text, 16, "bold")
     local t = d.state == "gone" and "Немає на місці" or d.state == "far" and "Далеко" or (on and "Увімкнено" or "Вимкнено") .. (d.lamps and ", ламп: " .. math.floor(d.lamps) or "")
     v.text(x + 60, y + 36, C.fit(t, tw - 70, 14), d.state == "gone" and theme.red or on and there and LIT or theme.dim, 14)
-    v.text(x + 16, y + 66, C.fit(why(d) or "Вручну", tw - 32, 13), d.rule and theme.accent2 or theme.dim, 13)
+    v.text(x + 16, y + 66, C.fit(d.wire and "Вихід редстоуну" or why(d) or "Вручну", tw - 32, 13), d.rule and theme.accent2 or theme.dim, 13)
     C.hit(w, x, y, tw, TH, function() if there then turn(d.id, not on) else C.notify(d.name, t, "home") end end)
     for i = -1, 1 do v.circle(x + tw - 22 + i * 6, y + 20, 2, theme.dim) end
     C.hit(w, x + tw - 40, y, 40, 40, function(_, mx, my) menu(d, mx, my) end)
@@ -107,7 +163,7 @@ return {name = "Дім", color = 0xF2B84B, new = function()
     v.fill(x, y, width, height - 12, theme.window)
     v.fill(x, y + height - 24, width, 24, theme.window, 1, 12)
     local rooms, by, lights, lit, lamps = {}, {}, {}, 0, 0
-    for _, d in ipairs(C.devices()) do
+    for _, d in ipairs(all()) do
       if d.kind == "switch" then
         if not by[d.group] then by[d.group] = {name = d.group, on = 0, ids = {}} rooms[#rooms + 1] = by[d.group] end
         local r = by[d.group]
@@ -117,13 +173,14 @@ return {name = "Дім", color = 0xF2B84B, new = function()
         if d.lamps then lights[#lights + 1] = d.id if d.active then lit, lamps = lit + 1, lamps + d.lamps end end
       end
     end
+    if component.list("redstone", true)() then C.press(self, x + width - 16 - (#lights > 0 and (width > 640 and 460 or 310) or 150), y + 10, #lights > 0 and 140 or 150, 34, "+ Редстоун", function(_, mx, my) wire(mx, my) end, theme.title, theme.text) end
     if #rooms == 0 then
       C.icon("home", x + width / 2 - 40, y + height / 2 - 140, 80)
       C.middle(x, y + height / 2 - 40, width, 30, "Тут ще немає вимикачів", theme.text, 20, "bold")
       for i, t in ipairs {"1. Візьми в руки Зчитувач", "2. Клацни по вимикачу світла або важелю", "3. Клацни по цьому монітору", "Сусідні вимикачі додадуться самі"} do C.middle(x, y + height / 2 + i * 28 - 20, width, 26, t, theme.dim, 16) end
       return
     end
-    v.text(x + 18, y + 16, #lights == 0 and "Важелі" or lit == 0 and "Світло вимкнене" or string.format("Світить %d з %d, ламп: %d", lit, #lights, math.floor(lamps)), theme.text, 18, "bold")
+    v.text(x + 18, y + 16, #lights == 0 and "Важелі й редстоун" or lit == 0 and "Світло вимкнене" or string.format("Світить %d з %d, ламп: %d", lit, #lights, math.floor(lamps)), theme.text, 18, "bold")
     if #lights > 0 then
       C.press(self, x + width - 16 - 150, y + 10, 150, 34, "Усе вимкнути", function() turn(lights, false) end, theme.title, theme.text)
       if width > 640 then C.press(self, x + width - 26 - 300, y + 10, 150, 34, "Усе ввімкнути", function() turn(lights, true) end, theme.title, theme.text) end
