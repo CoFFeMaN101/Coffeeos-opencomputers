@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "1.07"
+local VERSION = "1.08"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -1437,6 +1437,7 @@ coffee.catalog = {
   web = {"Браузер", "Сайти, YouTube і Twitch просто в грі"},
   energy = {"Пристрої", "Реактор, МФСУ, генератори, графіки"},
   stock = {"Склад", "Що й скільки лежить у скринях"},
+  home = {"Дім", "Світло, важелі й автоматика"},
   guard = {"Охорона", "Хто приходив і хто відкривав скрині"},
   notes = {"Нотатки", "Редактор текстів і програм"},
   todo = {"Список справ", "Спільні справи з галочками й карткою на столі"},
@@ -1450,7 +1451,7 @@ coffee.catalog = {
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
   snake = {"Змійка", "Їж яблука й не врізайся"},
 }
-coffee.shelf = {"web", "energy", "stock", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
 function coffee.install(id)
   if byId(id) or not coffee.catalog[id] then return true end
@@ -1816,8 +1817,11 @@ on.component_added, on.component_removed = disks("added"), disks("removed")
 
 -- blocks linked with the scanner
 function on.hd_devices()
-  for _, w in ipairs(windows) do if w.app.id == "energy" then draw(w) return end end
-  notify("Нові пристрої", coffee.has("energy") and "Дивись у програмі «Пристрої»" or "Натисни, щоб встановити «Пристрої»", "energy")
+  local all = devices(true)
+  local id, name = "energy", "«Пристрої»"
+  if #all > 0 and all[#all].kind == "switch" then id, name = "home", "«Дім»" end
+  for _, w in ipairs(windows) do if w.app.id == id then draw(w) return end end
+  notify("Нові пристрої", coffee.has(id) and "Дивись у програмі " .. name or "Натисни, щоб встановити " .. name, id)
 end
 function on.hd_alarm(_, id, name, what, value, who)
   if what == "guest" then notify(who .. " поруч", name .. ", за " .. math.floor(value + 0.5) .. " блоків", "guard") beep(900, 0.1) beep(700, 0.15) return

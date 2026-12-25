@@ -1,15 +1,16 @@
-version=1.07
-mod=1.0.6
-news=Склад: порядок за модом, назвою чи кількістю, фільтр одного мода
-news=Реактор: усі компоненти, їхній нагрів і скільки ще протримаються
-news=Сповіщення, коли компонент реактора перегрівається
+version=1.08
+mod=1.0.7
+news=Нова програма «Дім»: світло й важелі з монітора
+news=Світло саме вмикається вночі, коли хтось поруч або за рівнем енергії
+news=Вимикачі можна розкласти по кімнатах
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
-file 30801 27c0ce8c os/coffee/apps/energy.lua coffee/apps/energy.lua
+file 30824 735c3418 os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 5111 a9f6d53a os/coffee/apps/guard.lua coffee/apps/guard.lua
-file 8447 3b793c90 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 9864 87598be4 os/coffee/apps/home.lua coffee/apps/home.lua
+file 8630 a2ccb2d3 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
@@ -26,5 +27,5 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 4 3cfbb8ce os/coffee/version coffee/version
-file 100761 57d75a70 os/init.lua init.lua
+file 4 ac44a55f os/coffee/version coffee/version
+file 100968 b5f3be6b os/init.lua init.lua

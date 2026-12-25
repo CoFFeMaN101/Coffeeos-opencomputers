@@ -95,7 +95,7 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
 
   function w:load(now)
     self.list = {}
-    for _, d in ipairs(C.devices(now)) do if d.kind ~= "place" then self.list[#self.list + 1] = d end end
+    for _, d in ipairs(C.devices(now)) do if d.kind ~= "place" and d.kind ~= "switch" then self.list[#self.list + 1] = d end end
     self.tabs = {false}
     local have = {}
     for _, d in ipairs(self.list) do if not have[d.group] then have[d.group] = true self.tabs[#self.tabs + 1] = d.group end end
