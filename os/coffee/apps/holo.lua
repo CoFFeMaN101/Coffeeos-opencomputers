@@ -91,6 +91,11 @@ scenes.clock = {"Годинник", "Час у світі великими ци�
     return px < 3 and row >> (2 - px) & 1 == 1 and (i == 3 and 2 or 1) or 0
   end), 0x45D6FF, 0xFFC94D, 0xFFFFFF)
 end, every = 5}
+scenes.scout = {"Розвідка", "Земля з висоти, яку ти облетів", function(h)
+  local s, a, b, c, across = C.monitor("getScout")
+  if not s then return "Ще нічого не розвідано" end
+  put(h, s, a, b, c, 6)
+end}
 local ORDER = {"tree", "base", "energy", "clock"}
 
 -- works with the window closed, too
@@ -106,7 +111,7 @@ C.jobs.holo = function()
 end
 
 return {name = "Голограма", color = 0x4CC3E8, new = function()
-  local w = {w = 620, h = 500, least = {540, 440}, every = 3}
+  local w = {w = 620, h = 540, least = {540, 520}, every = 3}
   local function show(id)
     local h = projector()
     if not h then return end
@@ -137,7 +142,9 @@ return {name = "Голограма", color = 0x4CC3E8, new = function()
       return
     end
     local cw = (width - 46) // 2
-    for i, id in ipairs(ORDER) do
+    local order = {table.unpack(ORDER)}
+    if C.has("drone") and C.monitor("getScout") then order[5] = "scout" end
+    for i, id in ipairs(order) do
       local s, on = scenes[id], C.settings.holo == id
       local cx, cy = x + 18 + (i - 1) % 2 * (cw + 10), y + 16 + (i - 1) // 2 * 86
       v.fill(cx, cy, cw, 76, on and theme.accent or theme.title, 1, 12)
@@ -145,7 +152,7 @@ return {name = "Голограма", color = 0x4CC3E8, new = function()
       v.text(cx + 16, cy + 42, C.fit(s[2], cw - 28, 14), on and 0xFFFFFF or theme.dim, 14)
       C.hit(self, cx, cy, cw, 76, function() show(on and "" or id) end)
     end
-    local cy = y + 200
+    local cy = y + 200 + (order[5] and 86 or 0)
     v.text(x + 18, cy, "Розмір", theme.text, 16, "bold")
     local now = call(h, "getScale") or 1
     for i, n in ipairs {0.33, 0.7, 1, 2, 3, 4} do

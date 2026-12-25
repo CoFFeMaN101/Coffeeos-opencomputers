@@ -2,7 +2,7 @@ local C = ...
 local v, theme = C.v, C.theme
 
 local HEAT = 0xF08A3C
-local colors = {store = 0x4FB477, reactor = HEAT, source = 0xF2C14E, machine = 0x4C8DDE, tank = 0x45B8D6, chest = 0xB98A5E, quarry = 0x9B8CF0, speaker = 0xC94F8D}
+local colors = {mana = 0x38C6E0, pad = 0xA98BF0, draconic = 0xC65BF0, store = 0x4FB477, reactor = HEAT, source = 0xF2C14E, machine = 0x4C8DDE, tank = 0x45B8D6, chest = 0xB98A5E, quarry = 0x9B8CF0, speaker = 0xC94F8D}
 
 local call, short, long = C.monitor, C.short, C.long
 
@@ -12,6 +12,8 @@ local function level(d)
   if d.kind == "quarry" then return d.mined or 0, not d.size and "Ділянку не визначено" or d.done and "Усе викопано" or (d.depth and string.format("Глибина Y %d", d.depth) or "Готується") .. (d.size and ", " .. d.size or "") end
   if d.matter then return d.matter, "Наступний mB: " .. math.floor(d.matter * 100) .. "%, усього " .. short(d.matterMade or 0) .. " mB" end
   if d.replicator then return d.fluid / math.max(1, d.fluidMax), short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB, енергія " .. math.floor(d.stored / math.max(1, d.max) * 100) .. "%" end
+  if d.temperature then return math.min(1, d.temperature / 10000), string.format("%s °C, поле %d%%, насичення %d%%", short(d.temperature // 1), d.shieldMax > 0 and d.shield / d.shieldMax * 100 // 1 or 0, d.saturationMax > 0 and d.saturation / d.saturationMax * 100 // 1 or 0) end
+  if d.kind == "pad" then return d.fluid / math.max(1, d.fluidMax), d.rocket and "Паливо: " .. short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB" or "Ракети на майданчику немає" end
   if d.heat then return d.heat / math.max(1, d.maxHeat), short(d.heat) .. " / " .. short(d.maxHeat) .. " нагріву" end
   if d.max and d.max > 0 then return d.stored / d.max, short(d.stored) .. " / " .. short(d.max) .. " " .. d.unit end
   if d.fluidMax and d.fluidMax > 0 then return d.fluid / d.fluidMax, short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB" end
@@ -32,6 +34,26 @@ local function status(d)
   if d.state == "gone" then return "Блока вже немає на місці", theme.red end
   if d.state == "far" then return "Далеко: чанк не завантажений", theme.dim end
   if d.kind == "speaker" then return "Грає звук цього монітора", theme.dim end
+  if d.kind == "draconic" then
+    local WORDS = {invalid = "Не зібраний", cold = "Холодний", warming_up = "Розігрівається", running = "Працює", stopping = "Зупиняється", cooling = "Остигає", beyond_hope = "Зараз вибухне, тікай!"}
+    local hot = d.temperature > 8000 or d.phase == "beyond_hope"
+    return (WORDS[d.phase] or d.phase) .. (d.makes > 0 and ", дає " .. short(d.makes // 1) .. " RF/т" or "") .. (d.temperature > 8000 and d.phase ~= "beyond_hope" and ", занадто гарячий!" or ""), hot and theme.red or d.phase == "running" and theme.green or theme.dim
+  end
+  if d.kind == "pad" then
+    if not d.rocket then return "Порожній майданчик", theme.dim end
+    return d.rocket .. (d.ready and ": паливо є, можна летіти" or ": треба паливо"), d.ready and theme.green or theme.accent2
+  end
+  if d.kind == "mana" then
+    local n = d.change or 0
+    if n > 0.05 then return "▲ " .. short(n) .. "/т, повний через " .. long((d.max - d.stored) / n / 20), theme.green end
+    if n < -0.05 then return "▼ " .. short(-n) .. "/т, вистачить на " .. long(d.stored / -n / 20), theme.accent2 end
+    return d.stored >= d.max * 0.999 and "Повний" or "Без змін", theme.dim
+  end
+  if d.oxygen then
+    local p = math.floor(d.oxygen / d.oxygenMax * 100)
+    if d.sealed ~= nil then return (d.sealed and "Кімната герметична" or "Не герметично!") .. ", кисень " .. p .. "%", d.sealed and theme.green or theme.red end
+    return "Кисень " .. p .. "%", p < 15 and theme.red or theme.green
+  end
   if d.kind == "me" then
     if not d.active then return "Немає живлення", theme.red end
     return short(d.items) .. " шт., видів: " .. math.floor(d.types), theme.green
@@ -83,6 +105,7 @@ end
 
 local function paintOf(d, part)
   if d.state ~= "ok" then return theme.line end
+  if d.kind == "draconic" then return d.temperature > 8000 and theme.red or d.temperature > 7500 and HEAT or colors.draconic end
   if d.kind == "reactor" then return part > 0.5 and theme.red or part > 0.25 and HEAT or theme.green end
   if d.kind == "store" and part < 0.1 then return theme.red end
   return colors[d.kind] or theme.accent
@@ -445,7 +468,7 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     if d.coolant and d.fluidCooled then fact("Охолодження", string.format("%d%%", d.coolant * 100 // 1)) end
     if d.change then fact("Зміна", rate(d.change) .. " " .. d.unit) end
     if d.kind == "machine" and d.tier then fact("Напруга", string.format("рівень %d", d.tier)) end
-    if d.fluidMax and (d.max or d.heat) then fact(d.fluidName or "Рідина", short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB") end
+    if d.fluidMax and (d.max or d.heat) and d.kind ~= "pad" then fact(d.fluidName or "Рідина", short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB") end
     if d.rods then fact("Стрижнів", string.format("%d", d.rods) .. (d.rodsLeft and ", ще " .. long(d.rodsLeft) or "")) end
     if d.matterMade then fact("Зроблено матерії", short(d.matterMade) .. " mB") end
     if d.matterRate and d.matterRate > 0.0005 then fact("За годину", short(d.matterRate * 60) .. " mB") end
@@ -454,6 +477,16 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     if d.scrap then fact("Прискорювач", short(d.scrap)) end
     if d.size then fact("Розмір", d.size) end
     if d.depth then fact("Глибина", string.format("Y %d", d.depth)) end
+    if d.temperature then
+      fact("Температура", string.format("%d °C", d.temperature // 1))
+      fact("Поле", short(d.shield) .. " / " .. short(d.shieldMax))
+      fact("Насичення", short(d.saturation) .. " / " .. short(d.saturationMax))
+      if d.fuel + d.spent > 0 then fact("Паливо згоріло", string.format("%.1f%%", d.spent / (d.fuel + d.spent) * 100)) end
+      if d.fuelRate and d.fuelRate > 0 then fact("Вистачить на", long(d.fuel / d.fuelRate / 20)) end
+    end
+    if d.oxygen then fact("Кисень", short(d.oxygen) .. " / " .. short(d.oxygenMax)) end
+    if d.spark ~= nil then fact("Іскра", d.spark and "є" or "немає") end
+    if d.riders then fact("Пасажирів", tostring(d.riders)) end
     if d.kind == "quarry" then fact("Батарея", short(d.stored) .. " / " .. short(d.max) .. " MJ") end
     if d.radius and d.radius > 0 then fact("Охорона", string.format("%d блоків", d.radius)) end
     if d.progress then fact("Готовність", math.floor(d.progress * 100) .. "%") end

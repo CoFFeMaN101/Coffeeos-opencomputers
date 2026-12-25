@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "1.10"
+local VERSION = "2.0"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -612,7 +612,13 @@ local function drawWidgets(again)
     if w then
       local m = (w.time + 6000) % 24000
       local night = w.time > 12800 and w.time < 23200
-      L[#L + 1] = {"weather", 84, w.dim ~= "overworld" and "Інший вимір" or w.thunder and "Гроза" or w.rain and "Дощ" or night and "Ясна ніч" or "Ясно", string.format("День %d, у світі %02d:%02d", w.day, m // 1000, m % 1000 * 60 // 1000 // 10 * 10), kind = w.thunder and "thunder" or w.rain and "rain" or night and "night" or "sun"}
+      L[#L + 1] = {"weather", w.season and 112 or 84, w.dim ~= "overworld" and "Інший вимір" or w.thunder and "Гроза" or w.rain and "Дощ" or night and "Ясна ніч" or "Ясно", string.format("День %d, у світі %02d:%02d", w.day, m // 1000, m % 1000 * 60 // 1000 // 10 * 10), kind = w.thunder and "thunder" or w.rain and "rain" or night and "night" or "sun"}
+      if w.season then
+        local NAMES, NEXT = {spring = "весна", summer = "літо", autumn = "осінь", winter = "зима"}, {spring = "літа", summer = "осені", autumn = "зими", winter = "весни"}
+        local PART = {early = {"рання ", "раннє "}, mid = {"", ""}, late = {"пізня ", "пізнє "}}
+        local n = (PART[w.part] or PART.mid)[w.season == "summer" and 2 or 1] .. (NAMES[w.season] or w.season)
+        L[#L].season, L[#L].line = w.season, n .. ", до " .. (NEXT[w.season] or "кінця") .. string.format(" %d дн.", w.daysLeft)
+      end
     end
   end
   if settings.wenergy == "1" and #devices() > 0 then
@@ -668,6 +674,11 @@ local function drawWidgets(again)
       end
       v.text(86, y + 18, c[3], theme.text, 20, "bold")
       v.text(86, y + 46, c[4], theme.dim, 15)
+      if c.season then
+        local COLORS = {spring = 0x7BD67B, summer = 0xF2C14E, autumn = 0xE8853A, winter = 0x9FD8F5}
+        v.circle(47, y + 88, 5, COLORS[c.season] or theme.dim)
+        v.text(86, y + 78, fit(unicode.upper(unicode.sub(c.line, 1, 1)) .. unicode.sub(c.line, 2), 200, 15), COLORS[c.season] or theme.dim, 15)
+      end
     elseif c[1] == "energy" then
       v.text(22, y + 12, "Вироблення", theme.dim, 14)
       v.text(22, y + 30, c[3], theme.text, 28, "bold")
@@ -1441,6 +1452,9 @@ coffee.catalog = {
   home = {"Дім", "Світло, важелі й автоматика"},
   drone = {"Дрон", "Політ від першої особи"},
   holo = {"Голограма", "Ялинка, модель бази, заряд і годинник"},
+  robot = {"Робот", "Копає, будує й доглядає ліс"},
+  sorter = {"Сортувальник", "Розкладає речі по скринях за правилами"},
+  geo = {"Геоаналізатор", "Що під землею, шар за шаром"},
   radar = {"Радар", "Хто рухається біля датчика"},
   guard = {"Охорона", "Хто приходив і хто відкривав скрині"},
   notes = {"Нотатки", "Редактор текстів і програм"},
@@ -1455,7 +1469,17 @@ coffee.catalog = {
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
   snake = {"Змійка", "Їж яблука й не врізайся"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+-- what the mod of the monitor can do; a program that needs more isn't offered
+function coffee.can(name)
+  local m = v.getMonitor()
+  local ok, l = pcall(component.methods, m)
+  return ok and l and l[name] ~= nil
+end
+do
+  local NEEDS = {robot = "getRobots", drone = "getDrones"}
+  for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
+end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
 function coffee.install(id)
   if byId(id) or not coffee.catalog[id] then return true end
@@ -1495,7 +1519,7 @@ function coffee.under(x, y)
   end
 end
 
-for _, id in ipairs {"files", "term", "store", "settings", "system", "center", "view"} do
+for _, id in ipairs {"files", "term", "store", "settings", "system", "center", "view", "news"} do
   local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua", id)
   if not a then error("CoffeeOS: " .. id .. ": " .. why, 0) end
 end
@@ -1832,6 +1856,8 @@ function on.hd_alarm(_, id, name, what, value, who)
   if what == "guest" then notify(who .. " поруч", name .. ", за " .. math.floor(value + 0.5) .. " блоків", "guard") beep(900, 0.1) beep(700, 0.15) return
   elseif what == "chest" then notify("Відкрили: " .. name, who, "guard") beep(700, 0.1) return
   elseif what == "rods" then notify("Стрижні закінчуються", name .. ": ще " .. long(value), "energy", id) beep(500, 0.2) return
+  elseif what == "dheat" or what == "dshield" then notify(what == "dheat" and "Драконічний реактор гарячий!" or "Поле реактора слабне!", name .. ": " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 4 do beep(1900, 0.12) end return
+  elseif what == "robot" then notify("Робот " .. name, who, "robot") beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "made" then notify("Черга готова", name .. ": " .. who, "energy", id) beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return
   elseif what == "norods" then notify("Реактор без стрижнів", name, "energy", id) beep(300, 0.3) return end
@@ -2121,6 +2147,11 @@ while running do
     now = computer.uptime()
     for _, w in ipairs({table.unpack(windows)}) do
       if w.tick and not w.min and now >= (w.next or 0) then w.next = now + w.every try(w, w.tick, w) end
+    end
+    if not locked and settings.seen ~= VERSION and now > waitTill + 2 then
+      settings.seen = VERSION
+      saveSettings()
+      try(nil, open, "news")
     end
     if now >= nextTick then
       nextTick = now + 1

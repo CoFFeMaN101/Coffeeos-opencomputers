@@ -201,6 +201,7 @@ return {name = "Налаштування", color = 0x5B6472, new = function(firs
     local up = C.update
     local disk, card = up.disk(), up.card()
     v.text(x, y, "CoffeeOS " .. string.format("%.2f", up.have()), theme.text, 22, "bold")
+    C.press(w, x + width - 150, y - 2, 140, 34, "Що нового", function() C.open("news") end, theme.title, theme.text)
     local l = up.latest
     local text, color = "Нові версії приходять з GitHub, без заміни мода", theme.dim
     if up.done then text, color = "Готово, стоїть версія " .. up.done .. ". Перезапусти комп'ютер", theme.green
