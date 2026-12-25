@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.10"
+local VERSION = "2.20"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -1055,7 +1055,15 @@ function open(app, arg)
   if w.right then w.x, w.y = W - w.w - 12, H - BAR - w.h - 12 end
   if not pcall(place, w) then beep(300, 0.2) return end -- too many windows for the card
   windows[#windows + 1] = w
-  raise(w)
+  -- one that fails at once must not take the computer with it
+  local fine, why = pcall(raise, w)
+  if not fine then
+    local _, _, g = v.getSize()
+    if g ~= generation then error(why, 0) end
+    close(w)
+    message("Програма впала", why)
+    return
+  end
   return w
 end
 
@@ -1387,11 +1395,43 @@ function message(title, text) return open(dialog, {title = title, text = text}) 
 -- what programs get
 local user, wanted
 local lastTouch = 0
+local bests, sounds, pixels = {}, {}, setmetatable({}, {__mode = "v"})
 coffee = {
   jobs = {},
+  windows = function() return windows end,
+  -- the record of a game; with keep it goes to the disk
+  best = function(name, n, keep)
+    bests[name] = bests[name] or tonumber(fs.read(fs.home(), "coffee/" .. name .. ".txt") or "") or 0
+    if n > bests[name] and keep then bests[name] = n fs.write(fs.home(), "coffee/" .. name .. ".txt", string.format("%d", n // 1)) end
+    return math.floor(math.max(n, bests[name]))
+  end,
   user = function() return user end,
   v = v, theme = theme, fs = fs, settings = settings, accents = accents, wallpapers = wallpapers, version = VERSION, picture = picture,
-  inside = inside, middle = middle, hit = hit, press = press, draw = draw, open = open, close = close, message = message, beep = beep,
+  inside = inside, middle = middle, hit = hit, press = press, draw = draw, open = open, close = close, message = message,
+  -- a small picture made of letters, "w=FFFFFF,k=000000|.kk./kwwk", every letter k by k points
+  pix = function(x, y, k, art, flip)
+    x, y = x // 1, y // 1
+    local a = pixels[art]
+    if not a then
+      a = {colors = {}, rows = {}}
+      for c, n in art:match("^[^|]*"):gmatch("(.)=(%x+)") do a.colors[c] = tonumber(n, 16) end
+      for r in art:match("|(.*)$"):gmatch("[^/]+") do a.rows[#a.rows + 1] = r end
+      pixels[art] = a
+    end
+    if v.pixels then v.pixels(x, y, #a.rows[1] * k, #a.rows * k, art, flip or false) return end
+    for j, r in ipairs(a.rows) do
+      if flip then r = r:reverse() end
+      local i = 1
+      while i <= #r do
+        local c, n = r:sub(i, i), i
+        while r:sub(n + 1, n + 1) == c do n = n + 1 end
+        if a.colors[c] then v.fill(x + (i - 1) * k, y + (j - 1) * k, (n - i + 1) * k, k, a.colors[c]) end
+        i = n + 1
+      end
+    end
+  end,
+  -- a sound holds everything up for a moment, so it waits until the picture is done
+  beep = function(f, d) if #sounds < 4 then sounds[#sounds + 1] = {f, d} end end,
   saveSettings = saveSettings, icon = function(...) return icon(...) end, popup = function(x, y, items) openPopup(x, y, items) end, notify = function(...) notify(...) end,
   -- from a place on a window's layer to the screen
   at = function(w, x, y) return w.x - M + x, w.y - M + y end,
@@ -1469,16 +1509,28 @@ coffee.catalog = {
   g2048 = {"2048", "Складай однакові числа стрілками"},
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
   snake = {"Змійка", "Їж яблука й не врізайся"},
+  cellar = {"Підвал", "Стрілялка від першої особи"},
+  tanks = {"Танчики", "Захисти каву, можна удвох"},
+  maze = {"Лабіринт", "Збери зерна, втечи від жуків"},
+  runner = {"Біг", "Стрибай через цукор і ложки"},
+  cards = {"Косинка", "Пасьянс на вечір"},
+  words = {"Словко", "Вгадай слово за шість спроб"},
+  pong = {"Понг", "Проти компа або удвох"},
+  clock = {"Годинник", "Таймер, секундомір і будильник"},
+  tasks = {"Диспетчер", "Пам'ять, вікна й робота у фоні"},
+  piano = {"Піаніно", "Грай і записуй мелодії"},
+  convert = {"Конвертер", "Незер, енергія, стаки, час"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake"}
+coffee.games = {cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
 -- what the mod of the monitor can do; a program that needs more isn't offered
 function coffee.can(name)
   local m = v.getMonitor()
   local ok, l = pcall(component.methods, m)
-  return ok and l and l[name] ~= nil
+  return ok and l and l[name] ~= nil or v[name] ~= nil
 end
 do
-  local NEEDS = {turret = "getTurrets", robot = "getRobots", drone = "getDrones"}
+  local NEEDS = {turret = "getTurrets", robot = "getRobots", drone = "getDrones", cellar = "view", tanks = "pixels"}
   for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
 end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
@@ -1818,7 +1870,11 @@ function on.hd_up(_, x, y, b)
 end
 function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)}) do if w.web and w:web(id, what, value) then return end end end
 function on.hd_scroll(_, x, y, d) local w = under(x, y) if w and w.scroll then w:scroll(d) end end
-function on.hd_close() on.hd_up(nil, 0, 0, 0) end
+function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
+function on.hd_close()
+  on.hd_up(nil, 0, 0, 0)
+  for _, w in ipairs(windows) do if w.release then w:release() end end
+end
 function on.hd_char(_, c)
   if menu then openMenu(search .. c) return end
   if focus and focus.char then focus:char(c) end
@@ -2150,13 +2206,17 @@ while running do
     coffee.work()
     now = computer.uptime()
     for _, w in ipairs({table.unpack(windows)}) do
-      if w.tick and not w.min and now >= (w.next or 0) then w.next = now + w.every try(w, w.tick, w) end
+      -- a game waits while its player is busy with another window
+      local away = w ~= focus and coffee.games[w.app.id]
+      if away and w.release then w:release() end
+      if w.tick and not away and not w.min and now >= (w.next or 0) then w.next = now + w.every try(w, w.tick, w) end
     end
     if not locked and settings.seen ~= VERSION and now > waitTill + 2 then
       settings.seen = VERSION
       saveSettings()
       try(nil, open, "news")
     end
+    if sounds[1] then local s = table.remove(sounds, 1) beep(s[1], s[2]) end
     if now >= nextTick then
       nextTick = now + 1
       for _, j in pairs(coffee.jobs) do try(nil, j) end

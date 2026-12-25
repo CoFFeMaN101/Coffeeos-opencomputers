@@ -1,15 +1,18 @@
-version=2.10
-mod=1.3.0
-news=Турель: лазер від енергії IC2 або стріли, по мобах і по чужих гравцях
-news=Керування туреллю своїми руками, її очима
-news=Тривога: сирена, світло блимає, двері зачиняються
-news=Робот-працівник: кімнати, тунелі, ями, стіни, ліс
-news=HD-планшет: екран монітора завжди з тобою
-news=Сортувальник речей по скринях і карта підземелля
-news=Botania, Draconic Evolution, Galacticraft, пора року
+version=2.20
+mod=1.4.0
+news=Сім нових ігор: «Підвал», «Лабіринт», «Танчики», «Біг», «Косинка», «Словко», «Понг»
+news=«Підвал»: стрілялка в старому стилі. Двері на ключах, схованки, бочки, чотири зброї
+news=«Лабіринт»: чотири жуки, і кожен ловить по-своєму
+news=«Танчики» й «Понг» можна вдвох за одним монітором
+news=Нові програми: «Годинник», «Конвертер», «Диспетчер», «Піаніно»
+news=У магазині окремі вкладки для програм та ігор
 news=Повний список у вікні «Що нового»
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
+file 8782 01393af1 os/coffee/apps/cards.lua coffee/apps/cards.lua
+file 38485 80500e78 os/coffee/apps/cellar.lua coffee/apps/cellar.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
+file 6896 32e8882e os/coffee/apps/clock.lua coffee/apps/clock.lua
+file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
 file 6787 8e3f7cdc os/coffee/apps/drone.lua coffee/apps/drone.lua
 file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
@@ -18,27 +21,34 @@ file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
 file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
 file 15101 b415881d os/coffee/apps/home.lua coffee/apps/home.lua
-file 10931 cfa4a718 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
-file 8418 dc9a73be os/coffee/apps/news.lua coffee/apps/news.lua
+file 9918 250038f1 os/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
+file 4110 376f9571 os/coffee/apps/piano.lua coffee/apps/piano.lua
+file 4393 7c7e703c os/coffee/apps/pong.lua coffee/apps/pong.lua
 file 25056 8ce09922 1.12.2/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
 file 10879 ebb4fce7 os/coffee/apps/radio.lua coffee/apps/radio.lua
 file 10466 e98262e0 os/coffee/apps/robot.lua coffee/apps/robot.lua
+file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
 file 17260 718e5cc8 os/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
 file 11957 85d32b2b os/coffee/apps/sorter.lua coffee/apps/sorter.lua
 file 9123 96e7ee26 os/coffee/apps/stock.lua coffee/apps/stock.lua
-file 1996 fa623624 os/coffee/apps/store.lua coffee/apps/store.lua
+file 2461 4fb16f91 os/coffee/apps/store.lua coffee/apps/store.lua
 file 1793 eb7c0b45 os/coffee/apps/system.lua coffee/apps/system.lua
+file 15495 aca2750f os/coffee/apps/tanks.lua coffee/apps/tanks.lua
+file 3095 ae202a78 os/coffee/apps/tasks.lua coffee/apps/tasks.lua
 file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
 file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 8661 72ff2b62 os/coffee/apps/turret.lua coffee/apps/turret.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 4 a931b3c2 os/coffee/version coffee/version
-file 104297 4b2e9729 os/init.lua init.lua
+file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
+file 4 821ce001 os/coffee/version coffee/version
+file 107728 8c6417dd os/init.lua init.lua
