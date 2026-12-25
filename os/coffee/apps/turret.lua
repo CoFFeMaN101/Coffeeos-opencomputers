@@ -1,0 +1,114 @@
+local C = ...
+local v, theme = C.v, C.theme
+
+-- turrets near the monitor and the alarm; both work in the mod, with the computer off, too
+local MODES = {[0] = {"Спить", "Не стріляє"}, {"Моби", "Ворожі моби"}, {"Моби й чужі", "Ворожі моби й незнайомі гравці"}, {"Лише чужі", "Незнайомі гравці"}, {"Попереджає", "Каже чужим іти геть, не стріляє"}}
+
+return {name = "Захист", color = 0xD24B4B, new = function()
+  local w = {w = 880, h = 600, least = {800, 540}, every = 1}
+  local function set(id, ...) C.monitor("setTurret", id, ...) C.draw(w) end
+  local function alarm(...) C.monitor("setAlarm", ...) C.draw(w) end
+
+  local function switch(x, y, width, name, on, f)
+    v.fill(x, y, 46, 24, on and theme.accent or theme.line, 1, 12)
+    v.circle(x + (on and 34 or 12), y + 12, 9, 0xFFFFFF)
+    v.text(x + 58, y + 3, C.fit(name, width - 58, 15), theme.text, 15)
+    C.hit(w, x - 4, y - 4, width, 32, function() f(not on) end)
+  end
+  local function choose(x, y, name, list, now, write, f, bw)
+    v.text(x, y + 7, name, theme.text, 15)
+    for i, n in ipairs(list) do
+      local on = n == now
+      C.press(w, x + 104 + (i - 1) * (bw + 6), y, bw, 30, write(n), function() f(n) end, on and theme.accent or theme.title, on and 0xFFFFFF or theme.text)
+    end
+  end
+
+  function w:paint(x, y, width, height)
+    local a, byTurret, byGuard = C.monitor("getAlarm")
+    local l = a and C.monitor("getTurrets") or {}
+    v.fill(x, y, width, height - 12, theme.window)
+    v.fill(x, y + height - 24, width, 24, theme.window, 1, 12)
+    height = height - 12
+    if not a then C.middle(x, y + height / 2 - 20, width, 30, "Потрібен новіший мод Coffee PC", theme.dim, 17) return end
+    for i, t in ipairs(l) do if t.name == "Турель" and #l > 1 then t.name = "Турель " .. i end end
+    -- the alarm
+    local lw = 264
+    v.fill(x, y, lw, height, theme.panel)
+    local blink = a.on and computer.uptime() % 2 < 1
+    v.fill(x + 16, y + 16, lw - 32, 118, a.on and theme.red or theme.title, blink and 0.75 or 1, 14)
+    C.middle(x + 16, y + 32, lw - 32, 30, a.on and "ТРИВОГА" or "Спокійно", a.on and 0xFFFFFF or theme.green, 24, "bold")
+    C.middle(x + 16, y + 64, lw - 32, 22, a.on and C.fit((a.who ~= "" and a.who .. ", " or "") .. "ще " .. a.left // 1 .. " с", lw - 50, 15) or "Чужих немає", a.on and 0xFFFFFF or theme.dim, 15)
+    C.press(self, x + 60, y + 92, lw - 120, 32, a.on and "Відбій" or "Підняти тривогу", function() alarm("on", not a.on, C.user() or "") end, a.on and 0xFFFFFF or theme.field, a.on and 0xB02A2A or theme.text)
+    local ay = y + 154
+    v.text(x + 18, ay, "Починається, коли", theme.dim, 14)
+    switch(x + 18, ay + 26, lw - 30, "турель бачить чужого", byTurret, function(n) alarm("turret", n) end)
+    switch(x + 18, ay + 60, lw - 30, "бачить «Охорона»", byGuard, function(n) alarm("guard", n) end)
+    v.text(x + 18, ay + 102, "Під час тривоги", theme.dim, 14)
+    switch(x + 18, ay + 128, lw - 30, "сирена", a.siren, function(n) alarm("siren", n) end)
+    v.text(x + 18, ay + 168, "Триває", theme.text, 15)
+    for i, n in ipairs {15, 30, 60, 180} do local on = a.length == n C.press(self, x + 18 + (i - 1) * 58, ay + 192, 54, 30, n < 180 and n .. " с" or "3 хв", function() alarm("length", n) end, on and theme.accent or theme.title, on and 0xFFFFFF or theme.text) end
+    for i, t in ipairs {"Світло й двері налаштуй", "у «Домі»: три крапки", "на вимикачі, «Під час", "тривоги…»"} do v.text(x + 18, ay + 236 + (i - 1) * 19, t, theme.dim, 14) end
+
+    local cx, cw = x + lw + 18, width - lw - 36
+    if #l == 0 then
+      C.icon("turret", cx + cw / 2 - 40, y + height / 2 - 150, 80)
+      C.middle(cx, y + height / 2 - 50, cw, 30, "Турелей поруч немає", theme.text, 19, "bold")
+      for i, t in ipairs {"Постав турель не далі 64 блоків від монітора,", "на підлогу або під стелю.", "Їй потрібен кабель IC2 (200 EU за постріл)", "або скриня зі стрілами впритул."} do C.middle(cx, y + height / 2 - 24 + i * 22, cw, 22, t, theme.dim, 15) end
+      return
+    end
+    local t = l[1]
+    for _, q in ipairs(l) do if q.id == self.who then t = q end end
+    self.who = t.id
+    local tx = cx
+    for i, q in ipairs(l) do
+      local name = C.fit(q.name, 130, 15)
+      local tw = v.textWidth(name, 15) + 34
+      if tx + tw > cx + cw then break end
+      v.fill(tx, y + 14, tw, 32, q == t and theme.accent or theme.title, 1, 10)
+      v.circle(tx + 14, y + 30, 4, q.target and theme.red or q.mode == 0 and theme.dim or theme.green)
+      v.text(tx + 24, y + 21, name, q == t and 0xFFFFFF or theme.text, 15)
+      C.hit(self, tx, y + 14, tw, 32, function() self.who = q.id C.draw(self) end)
+      tx = tx + tw + 8
+    end
+    local ry = y + 60
+    v.fill(cx, ry, cw, 92, theme.title, 1, 14)
+    local shots = t.energy // 200
+    v.text(cx + 18, ry + 12, t.target and "Бачить: " .. C.fit(t.target, 250, 19, "bold") or t.steered and "Керують вручну" or t.mode == 0 and "Спить" or "Пильнує", t.target and theme.red or t.mode == 0 and theme.dim or theme.green, 19, "bold")
+    v.text(cx + 18, ry + 40, string.format("Збито: %d, до неї %d м, поставив %s", t.kills, t.far // 1, t.owner), theme.dim, 14)
+    local empty = shots == 0 and t.arrows == 0
+    v.text(cx + 18, ry + 62, empty and "Немає ні енергії, ні стріл" or (t.max > 0 and string.format("Енергія: %s EU (%d пострілів)", C.short(t.energy // 1), shots) or "") .. (t.arrows > 0 and (t.max > 0 and ", " or "") .. "стріл: " .. t.arrows // 1 or ""), empty and theme.red or theme.text, 15)
+    C.press(self, cx + cw - 146, ry + 14, 130, 34, "Керувати", function()
+      local ok, why = C.monitor("steerTurret", C.user() or "", t.id)
+      if not ok then C.notify(t.name, why or "Не вийшло", "turret") end
+    end)
+    C.press(self, cx + cw - 146, ry + 52, 130, 28, "Назва…", function() C.ask {title = "Турель", text = "Як її назвати?", input = t.name, done = function(n) if n:find("%S") then set(t.id, "name", n) end end} end, theme.field, theme.text)
+    ry = ry + 108
+    local bw = (cw - 32) / 5
+    for i, m in ipairs {0, 1, 2, 3, 4} do local on = t.mode == m C.press(self, cx + (i - 1) * (bw + 8), ry, bw, 36, MODES[m][1], function() set(t.id, "mode", m) end, on and theme.accent or theme.title, on and 0xFFFFFF or theme.text) end
+    v.text(cx, ry + 46, C.fit(MODES[t.mode][2] .. (t.mode >= 2 and t.mode < 4 and not t.pvp and ". У світі вимкнено PvP, тож по гравцях не стріляє" or ""), cw, 14), t.mode >= 2 and t.mode < 4 and not t.pvp and theme.accent2 or theme.dim, 14)
+    ry = ry + 78
+    choose(cx, ry, "Бачить на", {8, 16, 24, 32, 48}, t.radius, function(n) return n .. " м" end, function(n) set(t.id, "radius", n) end, 64)
+    choose(cx, ry + 38, "Чекає", {0, 3, 5, 10, 20}, t.grace, function(n) return n .. " с" end, function(n) set(t.id, "grace", n) end, 64)
+    ry = ry + 88
+    v.text(cx, ry, "Свої", theme.text, 16, "bold")
+    v.text(cx + 48, ry + 2, "по них жодна турель не стріляє. Господар свій завжди", theme.dim, 14)
+    local fx, fy = cx, ry + 30
+    for _, n in ipairs(t.friends) do
+      local tw = v.textWidth(n, 15) + 36
+      if fx + tw > cx + cw then fx, fy = cx, fy + 36 end
+      if fy > y + height - 40 then break end
+      v.fill(fx, fy, tw, 30, theme.accent, 0.35, 15)
+      v.text(fx + 12, fy + 6, n, theme.text, 15)
+      v.line(fx + tw - 18, fy + 11, fx + tw - 10, fy + 19, theme.dim, 2)
+      v.line(fx + tw - 10, fy + 11, fx + tw - 18, fy + 19, theme.dim, 2)
+      C.hit(self, fx, fy, tw, 30, function() for _, q in ipairs(l) do C.monitor("setTurret", q.id, "stranger", n) end C.draw(self) end)
+      fx = fx + tw + 8
+    end
+    if fx + 110 > cx + cw then fx, fy = cx, fy + 36 end
+    C.press(self, fx, fy, 104, 30, "+ Додати", function() C.ask {title = "Свій", text = "Нік гравця, якого не чіпати:", input = "", done = function(n)
+      n = n:gsub("%s", "")
+      if n ~= "" then for _, q in ipairs(l) do C.monitor("setTurret", q.id, "friend", n) end C.draw(self) end
+    end} end, theme.title, theme.text)
+  end
+  return w
+end}

@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.0"
+local VERSION = "2.10"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -1452,6 +1452,7 @@ coffee.catalog = {
   home = {"Дім", "Світло, важелі й автоматика"},
   drone = {"Дрон", "Політ від першої особи"},
   holo = {"Голограма", "Ялинка, модель бази, заряд і годинник"},
+  turret = {"Захист", "Турелі, свої й чужі, тривога"},
   robot = {"Робот", "Копає, будує й доглядає ліс"},
   sorter = {"Сортувальник", "Розкладає речі по скринях за правилами"},
   geo = {"Геоаналізатор", "Що під землею, шар за шаром"},
@@ -1469,7 +1470,7 @@ coffee.catalog = {
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
   snake = {"Змійка", "Їж яблука й не врізайся"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "tetris", "g2048", "mines", "snake"}
 -- what the mod of the monitor can do; a program that needs more isn't offered
 function coffee.can(name)
   local m = v.getMonitor()
@@ -1477,7 +1478,7 @@ function coffee.can(name)
   return ok and l and l[name] ~= nil
 end
 do
-  local NEEDS = {robot = "getRobots", drone = "getDrones"}
+  local NEEDS = {turret = "getTurrets", robot = "getRobots", drone = "getDrones"}
   for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
 end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
@@ -1857,6 +1858,9 @@ function on.hd_alarm(_, id, name, what, value, who)
   elseif what == "chest" then notify("Відкрили: " .. name, who, "guard") beep(700, 0.1) return
   elseif what == "rods" then notify("Стрижні закінчуються", name .. ": ще " .. long(value), "energy", id) beep(500, 0.2) return
   elseif what == "dheat" or what == "dshield" then notify(what == "dheat" and "Драконічний реактор гарячий!" or "Поле реактора слабне!", name .. ": " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 4 do beep(1900, 0.12) end return
+  elseif what == "turret" then notify(name .. " помітила чужого", who, "turret") beep(1500, 0.1) beep(1100, 0.1) return
+  elseif what == "alarm" then coffee.alarm = true notify("Тривога!", who, "turret") if coffee.jobs.home then coffee.jobs.home() end return
+  elseif what == "calm" then coffee.alarm = nil notify("Відбій тривоги", "", "turret") return
   elseif what == "robot" then notify("Робот " .. name, who, "robot") beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "made" then notify("Черга готова", name .. ": " .. who, "energy", id) beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return

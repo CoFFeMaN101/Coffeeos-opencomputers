@@ -2,6 +2,21 @@ local C = ...
 local v, theme, component = C.v, C.theme, component
 
 -- switches of the furniture mod and levers, by rooms; what turns them by itself works in the monitor, even with the computer off
+-- outputs of the redstone block during an alarm; the computer has to be on for these
+local held
+C.jobs.home = function()
+  local on = C.alarm
+  if not on and not held then return end
+  if on and not held then
+    held = {}
+    for a, s, n in (C.settings.wirealarm or ""):gmatch("([%x-]+):(%d)=(%d);") do
+      local ok, was = pcall(component.invoke, a, "getOutput", tonumber(s))
+      if ok then held[#held + 1] = {a, tonumber(s), tonumber(n), was} end
+    end
+  end
+  for _, h in ipairs(held) do pcall(component.invoke, h[1], "setOutput", h[2], not on and h[4] or (h[3] == 1 or h[3] == 3 and computer.uptime() % 2 < 1) and 15 or 0) end
+  if not on then held = nil end
+end
 return {name = "Дім", color = 0xF2B84B, new = function()
   local w = {w = 860, h = 560, least = {520, 340}, every = 1, top = 0}
   local LIT = 0xFFC94D
@@ -99,6 +114,21 @@ return {name = "Дім", color = 0xF2B84B, new = function()
       {"За рівнем енергії чи рідини…", function() energy(d, x, y) end, dot = dot("energy")},
     })
   end
+  local function alarm(d, x, y)
+    local now = d.wire and tonumber((C.settings.wirealarm or ""):match(d.id:gsub("%-", "%%-") .. "=(%d)")) or d.alarm or 0
+    local l = {}
+    for i, t in ipairs {"Нічого не робити", "Увімкнути", "Вимкнути", "Блимати"} do
+      l[i] = {t, function()
+        if d.wire then
+          local s = (C.settings.wirealarm or ""):gsub(d.id:gsub("%-", "%%-") .. "=%d;", "")
+          C.settings.wirealarm = i > 1 and s .. d.id .. "=" .. i - 1 .. ";" or s
+          C.saveSettings()
+        else C.monitor("setAlarmRule", d.id, i - 1) end
+        done()
+      end, dot = now == i - 1 and theme.accent2 or theme.line}
+    end
+    C.popup(x, y, l)
+  end
   local function room(d, x, y)
     local l, seen = {}, {}
     for _, o in ipairs(all()) do
@@ -114,12 +144,14 @@ return {name = "Дім", color = 0xF2B84B, new = function()
       C.popup(x, y, {
         {"Назва…", function() C.ask {title = "Перейменувати", text = "Нова назва:", input = d.name, done = function(t) if t:find("%S") then change(d, t, d.group) end end} end},
         {"Кімната…", function() room(d, x, y) end},
+        C.can("setAlarmRule") and {"Під час тривоги…", function() alarm(d, x, y) end} or false,
         {"Прибрати", function() turn(d.id, false) edit(d.id, function() return false end) end},
       })
       return
     end
     C.popup(x, y, {
       {"Автоматично…", function() auto(d, x, y) end},
+      C.can("setAlarmRule") and {"Під час тривоги…", function() alarm(d, x, y) end} or false,
       {"Назва…", function() C.ask {title = "Перейменувати", text = "Нова назва:", input = d.name, done = function(t) if t:find("%S") then change(d, t, d.group) end end} end},
       {"Кімната…", function() room(d, x, y) end},
       {"Показати крізь стіни", function()
@@ -153,7 +185,7 @@ return {name = "Дім", color = 0xF2B84B, new = function()
     v.text(x + 60, y + 14, C.fit(d.name, tw - 60 - 40, 16, "bold"), theme.text, 16, "bold")
     local t = d.state == "gone" and "Немає на місці" or d.state == "far" and "Далеко" or (on and "Увімкнено" or "Вимкнено") .. (d.lamps and ", ламп: " .. math.floor(d.lamps) or "")
     v.text(x + 60, y + 36, C.fit(t, tw - 70, 14), d.state == "gone" and theme.red or on and there and LIT or theme.dim, 14)
-    v.text(x + 16, y + 66, C.fit(d.wire and "Вихід редстоуну" or why(d) or "Вручну", tw - 32, 13), d.rule and theme.accent2 or theme.dim, 13)
+    v.text(x + 16, y + 66, C.fit(d.wire and "Вихід редстоуну" or d.alarm and "Тривога: " .. ({"увімкнеться", "вимкнеться", "блиматиме"})[d.alarm] .. (why(d) and ", " .. why(d) or "") or why(d) or "Вручну", tw - 32, 13), d.rule and theme.accent2 or theme.dim, 13)
     C.hit(w, x, y, tw, TH, function() if there then turn(d.id, not on) else C.notify(d.name, t, "home") end end)
     for i = -1, 1 do v.circle(x + tw - 22 + i * 6, y + 20, 2, theme.dim) end
     C.hit(w, x + tw - 40, y, 40, 40, function(_, mx, my) menu(d, mx, my) end)

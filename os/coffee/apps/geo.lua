@@ -153,7 +153,7 @@ return {name = "Геоаналізатор", color = 0x8069C9, new = function()
       C.press(self, rx, ty + 42, rw, 34, "Досить", function() self.todo, self.sum = {}, nil C.draw(self) end, theme.title, theme.text)
     else
       C.press(self, rx, ty, rw, 34, "Сканувати цей шар", function() start {self.level} end)
-      C.press(self, rx, ty + 40, rw, 34, "Сканувати всі 32", function() local t = {} for i = 0, H - 1 do t[#t + 1] = (self.level - i) % H end start(t) end, theme.title, theme.text)
+      C.press(self, rx, ty + 40, rw, 34, string.format("Усі 32 шари, ≈%d хв", math.max(1, (self.pass * 36 * 32 / 20 / 60 + 0.5) // 1)), function() local t = {} for i = 0, H - 1 do t[#t + 1] = (self.level - i) % H end start(t) end, theme.title, theme.text)
       if next(self.layers) then C.press(self, rx, ty + 80, rw, 34, "На голограму", hologram, theme.title, theme.text) end
     end
     v.text(rx, my + N * k - 34, "Далі від блока він", theme.dim, 13)

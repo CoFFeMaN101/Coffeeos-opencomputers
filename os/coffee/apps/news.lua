@@ -3,6 +3,14 @@ local v, theme = C.v, C.theme
 
 -- what has come with this version; opens by itself once after an update
 local LIST = {
+  {"turret", "Захист: турелі й тривога", {
+    "Новий блок «Турель». Ставиться на підлогу або під стелю",
+    "Стріляє лазером від енергії IC2 або стрілами зі скрині впритул",
+    "Режими: моби, моби й чужі гравці, лише чужі, тільки попереджати",
+    "Чужих спершу попереджає і чекає, скільки ти скажеш. Своїх додаєш за ніком",
+    "Нею можна керувати самому, дивлячись її очима",
+    "Тривога: сирена з монітора й колонок, сповіщення, хто прийшов",
+    "Під час тривоги світло блимає, а двері зачиняються: налаштуй у програмі «Дім»"}, "getTurrets"},
   {"robot", "Робот-працівник", {
     "Нова програма «Робот» дає роботу звичайному роботу OpenComputers",
     "Викопає кімнату будь-якого розміру, тунель з факелами або яму до самого дна",
@@ -72,8 +80,8 @@ return {name = "Що нового", color = 0xE07A45, hidden = true, icon = func
     v.clip(x, y, width, height - 58)
     local cy = y + 18 - self.top
     C.icon("news", x + 24, cy, 64)
-    v.text(x + 106, cy + 4, "CoffeeOS " .. string.format("%.1f", tonumber(C.version)), theme.text, 30, "bold")
-    v.text(x + 106, cy + 42, "Велике оновлення. Гортай, тут багато", theme.dim, 16)
+    v.text(x + 106, cy + 4, "CoffeeOS " .. C.version:gsub("(%d)0$", "%1"), theme.text, 30, "bold")
+    v.text(x + 106, cy + 42, "Гортай, тут багато", theme.dim, 16)
     cy = cy + 88
     for _, s in ipairs(LIST) do
       if not s[4] or C.can(s[4]) then

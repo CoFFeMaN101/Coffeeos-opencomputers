@@ -1,26 +1,26 @@
-version=2.0
-mod=1.2.0
-news=Робот-працівник: копає кімнати, тунелі та ями, будує стіни, доглядає ліс
-news=HD-планшет: екран монітора завжди з тобою, навіть в іншому вимірі
-news=Сортувальник: розкладає речі по скринях за правилами
-news=Геоаналізатор: карта руд, печер і води під землею
-news=Нові пристрої: Botania, Draconic Evolution, Galacticraft
-news=Пора року з Serene Seasons на робочому столі
-news=Вікно «Що нового», де список значно довший
-news=Магазин показує лише те, що підтримує твій мод
+version=2.10
+mod=1.3.0
+news=Турель: лазер від енергії IC2 або стріли, по мобах і по чужих гравцях
+news=Керування туреллю своїми руками, її очима
+news=Тривога: сирена, світло блимає, двері зачиняються
+news=Робот-працівник: кімнати, тунелі, ями, стіни, ліс
+news=HD-планшет: екран монітора завжди з тобою
+news=Сортувальник речей по скринях і карта підземелля
+news=Botania, Draconic Evolution, Galacticraft, пора року
+news=Повний список у вікні «Що нового»
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 6787 8e3f7cdc os/coffee/apps/drone.lua coffee/apps/drone.lua
 file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
-file 8990 dc7e74c5 os/coffee/apps/geo.lua coffee/apps/geo.lua
-file 5111 a9f6d53a os/coffee/apps/guard.lua coffee/apps/guard.lua
+file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
+file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
-file 13336 7575b97c os/coffee/apps/home.lua coffee/apps/home.lua
-file 10740 184390c5 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 15101 b415881d os/coffee/apps/home.lua coffee/apps/home.lua
+file 10931 cfa4a718 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
-file 7534 acc48cfa os/coffee/apps/news.lua coffee/apps/news.lua
+file 8418 dc9a73be os/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
 file 25056 8ce09922 1.12.2/coffee/apps/print3d.lua coffee/apps/print3d.lua
@@ -37,7 +37,8 @@ file 1793 eb7c0b45 os/coffee/apps/system.lua coffee/apps/system.lua
 file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
 file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
+file 8661 72ff2b62 os/coffee/apps/turret.lua coffee/apps/turret.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 3 f570d16c os/coffee/version coffee/version
-file 103793 0c1b4fb2 os/init.lua init.lua
+file 4 a931b3c2 os/coffee/version coffee/version
+file 104297 4b2e9729 os/init.lua init.lua

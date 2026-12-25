@@ -59,8 +59,8 @@ return {name = "Охорона", color = 0x4C6FA8, new = function()
     for i, e in ipairs(l) do
       local ry = y + 54 + (i - 1) * 46
       v.line(X, ry + 42, R, ry + 42, theme.line, 1, 0.6)
-      v.circle(X + 8, ry + 14, 5, e.what == "chest" and theme.accent2 or e.what == "gone" and theme.red or theme.blue)
-      local a = e.what == "chest" and e.who .. " відкриває «" .. e.device .. "»" or e.what == "gone" and "Зник блок: " .. e.device or e.who .. " біля «" .. e.device .. "»" .. (e.more ~= "" and ", за " .. e.more .. " бл." or "")
+      v.circle(X + 8, ry + 14, 5, e.what == "chest" and theme.accent2 or (e.what == "gone" or e.what == "turret") and theme.red or theme.blue)
+      local a = e.what == "chest" and e.who .. " відкриває «" .. e.device .. "»" or e.what == "gone" and "Зник блок: " .. e.device or e.what == "turret" and "«" .. e.device .. "» помітила: " .. e.who or e.who .. " біля «" .. e.device .. "»" .. (e.more ~= "" and ", за " .. e.more .. " бл." or "")
       v.clip(X, ry, R - X - 96, 44)
       v.text(X + 24, ry + 3, a, theme.text, 15)
       if e.what == "chest" then v.text(X + 24, ry + 22, e.more ~= "" and e.more or "нічого не взяв і не поклав", theme.dim, 13) end
