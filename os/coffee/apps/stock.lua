@@ -2,7 +2,9 @@ local C = ...
 local v, theme = C.v, C.theme
 
 return {name = "Склад", color = 0xB98A5E, new = function(first)
-  local w = {w = 900, h = 620, least = {620, 400}, every = 3, search = first or "", top = 0, names = false}
+  local w = {w = 900, h = 620, least = {620, 400}, every = 3, search = first or "", top = 0}
+  local SORT = {{"count", "спершу багато"}, {"few", "спершу мало"}, {"name", "за назвою"}, {"mod", "за модом"}}
+  local function sorted() for _, s in ipairs(SORT) do if s[1] == C.settings.stocksort then return s end end return SORT[1] end
   local CW, CH = 92, 100
 
   local function light(ids)
@@ -10,39 +12,93 @@ return {name = "Склад", color = 0xB98A5E, new = function(first)
     C.notify(ok and "Підсвічую на 10 секунд" or "Не видно звідси", ok and "Скриню видно крізь стіни" or "Скриня в іншому вимірі", "stock")
   end
 
+  local function choose(id, name) w.mod, w.modName, w.top = id, name, 0 C.draw(w) end
+  local function sorts(b, mx, my)
+    local x, y = C.at(w, mx, my)
+    local l = {}
+    for _, s in ipairs(SORT) do l[#l + 1] = {s[2]:gsub("^спершу", "Спершу"):gsub("^за", "За"), function() C.settings.stocksort = s[1] C.saveSettings() w.top = 0 C.draw(w) end, dot = s == sorted() and theme.accent2 or theme.line} end
+    C.popup(x, y, l)
+  end
+  -- only the mods that something here comes from
+  local function mods(b, mx, my, from)
+    local x, y = C.at(w, mx, my)
+    local all = C.monitor("getMods", w.search) or {}
+    from = from or 1
+    local l = {}
+    if from == 1 then l[1] = {"Усі моди", function() choose() end, dot = not w.mod and theme.accent2 or theme.line} l[2] = false end
+    for i = from, #all do
+      local m = all[i]
+      if i - from >= 16 and i < #all then l[#l + 1] = {string.format("Ще %d…", #all - i + 1), function() mods(b, mx, my, i) end} break end
+      l[#l + 1] = {C.fit(m.name, 260, 16) .. string.format("  (%d)", m.kinds), function() choose(m.id, m.name) end, dot = w.mod == m.id and theme.accent2 or theme.line}
+    end
+    C.popup(x, y, l)
+  end
+
   function w:paint(x, y, width, height)
     v.fill(x, y, width, height - 12, theme.window)
     height = height - 12
     local side = self.pick and 250 or 0
     local gw = width - side
-    v.fill(x + 14, y + 12, gw - 28 - 150, 38, theme.field, 1, 10)
-    v.outline(x + 14, y + 12, gw - 28 - 150, 38, theme.line, 1, 10)
+    v.fill(x + 14, y + 12, gw - 28, 38, theme.field, 1, 10)
+    v.outline(x + 14, y + 12, gw - 28, 38, theme.line, 1, 10)
     v.outline(x + 27, y + 23, 13, 13, theme.dim, 2, 7) v.line(x + 38, y + 34, x + 43, y + 39, theme.dim, 2)
     if self.search == "" then v.text(x + 60, y + 21, "Почни друкувати назву", theme.dim, 17) end
-    self.line:paint(self, x + 54, y + 21, gw - 28 - 150 - 84, 17)
+    self.line:paint(self, x + 54, y + 21, gw - 28 - 84, 17)
     v.clip(x, y, width, height)
     if self.search ~= "" then
-      local cx = x + gw - 14 - 150 - 26
+      local cx = x + gw - 14 - 26
       v.line(cx, y + 26, cx + 10, y + 36, theme.dim, 2) v.line(cx + 10, y + 26, cx, y + 36, theme.dim, 2)
       C.hit(self, cx - 10, y + 14, 32, 34, function() self.line:set("") self.search, self.top = "", 0 C.draw(self) end)
     end
-    C.press(self, x + gw - 150, y + 12, 136, 38, self.names and "За назвою" or "За кількістю", function() self.names, self.top = not self.names, 0 C.draw(self) end, theme.title)
+    local half = math.min(260, (gw - 38) // 2)
+    local order = sorted()
+    C.press(self, x + 14, y + 58, half, 32, C.fit("Порядок: " .. order[2], half - 16, 15, "bold"), sorts, theme.title, theme.text)
+    C.press(self, x + 24 + half, y + 58, half, 32, C.fit("Мод: " .. (self.mod and self.modName or "усі"), half - 16, 15, "bold"), mods, self.mod and theme.accent or theme.title, self.mod and 0xFFFFFF or theme.text)
 
     local cols = math.max(1, (gw - 24) // CW)
     local ox = x + (gw - cols * CW) // 2
-    local rows = math.max(1, (height - 96) // CH)
-    local list, kinds, total = C.monitor("getItems", self.search, self.top * cols + 1, cols * rows, self.names)
-    list, kinds, total = list or {}, kinds or 0, total or 0
-    self.most = math.max(0, math.ceil(kinds / cols) - rows)
-    if self.top > self.most then self.top = self.most // 1 return self:paint(x, y, width, height + 12) end
-    if #list == 0 then
+    local groups = {}
+    local kinds, total = 0, 0
+    for _, m in ipairs(C.monitor("getMods", self.search) or {}) do
+      if not self.mod or m.id == self.mod then groups[#groups + 1] = m kinds, total = kinds + m.kinds, total + m.count end
+    end
+    -- rows: a name of a mod, or a line of items
+    local byMod = order[1] == "mod"
+    if not byMod then groups = kinds > 0 and {{kinds = kinds}} or {} end
+    local rows, n = {}, 1
+    for _, m in ipairs(groups) do
+      if byMod then rows[#rows + 1] = {h = 34, mod = m} end
+      for i = 0, (m.kinds - 1) // cols do rows[#rows + 1] = {h = CH, from = n + i * cols, count = math.min(cols, m.kinds - i * cols)} end
+      n = n + m.kinds
+    end
+    local top, room = y + 98, height - 98 - 34
+    self.most = #rows
+    local left = room
+    while self.most > 0 and left >= rows[self.most].h do left = left - rows[self.most].h self.most = self.most - 1 end
+    self.top = math.max(0, math.min(self.top, self.most)) // 1
+    local at, first, last, ry = {}, nil, 0, top
+    for i = self.top + 1, #rows do
+      local r = rows[i]
+      if ry + r.h > top + room and i > self.top + 1 then break end
+      if r.mod then
+        local name = C.fit(r.mod.name, gw - 260, 16, "bold")
+        v.text(ox + 6, ry + 8, name, theme.text, 16, "bold")
+        v.text(ox + 16 + v.textWidth(name, 16, "bold"), ry + 9, string.format("видів: %d, ", r.mod.kinds) .. C.short(r.mod.count) .. " шт.", theme.dim, 14)
+      else
+        first, last = first or r.from, r.from + r.count - 1
+        for k = 0, r.count - 1 do at[r.from + k] = {ox + k * CW, ry} end
+      end
+      ry = ry + r.h
+    end
+    local list = first and C.monitor("getItems", self.search, first, last - first + 1, order[1], self.mod or "") or {}
+    if #rows == 0 then
       local some = false
       for _, d in ipairs(C.devices()) do some = some or d.kind == "chest" or d.kind == "me" end
       C.middle(x, y + height / 2 - 40, gw, 30, some and "Нічого не знайдено" or "Склад порожній", theme.text, 20, "bold")
       if not some then C.middle(x, y + height / 2, gw, 24, "Клацни зчитувачем по скринях, а потім по цьому монітору", theme.dim, 16) end
     end
     for i, e in ipairs(list) do
-      local cx, cy = ox + (i - 1) % cols * CW, y + 62 + (i - 1) // cols * CH
+      local cx, cy = at[first + i - 1][1], at[first + i - 1][2]
       local on = self.pick and self.pick.key == e.key
       v.fill(cx + 3, cy + 3, CW - 6, CH - 6, on and theme.accent or theme.title, on and 0.5 or 1, 10)
       v.item(cx + CW // 2 - 24, cy + 9, 48, e.id)
@@ -57,7 +113,7 @@ return {name = "Склад", color = 0xB98A5E, new = function(first)
       C.hit(self, cx + 3, cy + 3, CW - 6, CH - 6, function() self.pick = not on and e or nil C.draw(self) end)
     end
     v.text(x + 18, y + height - 26, string.format("Видів: %d, усього: ", kinds) .. C.short(total) .. " шт.", theme.dim, 14)
-    if self.most > 0 then local k = rows * CH v.fill(x + gw - 7, y + 62 + k * self.top / (self.most + rows), 4, k * rows / (self.most + rows), theme.line, 1, 2) end
+    if self.most > 0 then local k = #rows - self.most v.fill(x + gw - 7, top + room * self.top / #rows, 4, room * k / #rows, theme.line, 1, 2) end
 
     if not self.pick then return end
     -- where it lies

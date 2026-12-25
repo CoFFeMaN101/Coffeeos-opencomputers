@@ -155,6 +155,130 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     end}
   end
 
+  -- every part of a reactor: how worn, how hot, and what it comes to
+  local GOOD = {rod = "Стрижень", vent = "Охолоджувач", exchanger = "Теплообмінник", cell = "Охолоджувальний елемент", condensator = "Конденсатор", reflector = "Відбивач нейтронів", plate = "Обшивка реактора", other = "Компонент"}
+  local HOT = {vent = true, exchanger = true, cell = true, condensator = true}
+  -- how fast a number grows in a second, seen over the last minute or two
+  local past = {}
+  local function speed(key, value, id)
+    local now, p = computer.uptime(), past[key]
+    if not p or p.id ~= id or now - p.last > 10 then p = {id = id, a = {now, value}, b = {now, value}} past[key] = p end
+    p.last = now
+    if now - p.b[1] > 60 then p.a, p.b = p.b, {now, value} end
+    if now - p.a[1] < 5 then return end
+    return (value - p.a[2]) / (now - p.a[1])
+  end
+  local function share(c) return c.max and c.used / c.max or 0 end
+  local function tint(c)
+    if not c.max then return theme.dim end
+    local p = share(c)
+    if c.kind == "rod" then return p > 0.95 and theme.red or p > 0.8 and theme.accent2 or theme.green end
+    return p > 0.8 and theme.red or p > 0.5 and HEAT or p > 0.2 and theme.accent2 or theme.green
+  end
+
+  local function parts(d, x, y, width, height)
+    local cells = call("getReactor", d.id)
+    if not cells then C.middle(x, y + height / 2 - 20, width, 30, d.state == "far" and "Далеко: чанк не завантажений" or "Ще немає даних", theme.dim, 18) return end
+    local size = math.max(36, math.min(62, height // 6, (width - 330) // 9))
+    local cols = math.max(3, d.cols or 9)
+    local by = {}
+    for _, c in ipairs(cells) do
+      by[c.y * 16 + c.x] = c
+      c.speed = c.max and speed(d.id .. ":" .. c.y * 16 + c.x, c.used, c.id)
+    end
+    if w.cell and not by[w.cell] then w.cell = nil end
+    for cy = 0, 5 do for cx = 0, cols - 1 do
+      local px, py, c = x + cx * size, y + cy * size, by[cy * 16 + cx]
+      local on = w.cell == cy * 16 + cx
+      v.fill(px + 2, py + 2, size - 4, size - 4, on and theme.accent or c and theme.title or theme.field, on and 0.6 or 1, 7)
+      if c then
+        local is = size - 22
+        v.item(px + (size - is) // 2, py + 5, is, c.id)
+        if c.max then
+          local p = c.kind == "rod" and 1 - share(c) or share(c)
+          v.fill(px + 7, py + size - 12, size - 14, 5, theme.field, 1, 2)
+          if p > 0.02 then v.fill(px + 7, py + size - 12, math.max(4, (size - 14) * p), 5, tint(c), 1, 2) end
+          if HOT[c.kind] and p > 0.8 then v.outline(px + 2, py + 2, size - 4, size - 4, theme.red, 2, 7) end
+        end
+        C.hit(w, px, py, size, size, function() w.cell = not on and cy * 16 + cx or nil C.draw(w) end)
+      end
+    end end
+
+    local tx = x + cols * size + 20
+    local tw = x + width - tx
+    v.clip(tx, y, tw, height)
+    local ty = y + 2
+    local function head(t) v.text(tx, ty, t, theme.dim, 14) ty = ty + 20 end
+    local function line(t, color, bold) v.text(tx, ty, C.fit(t, tw, 16, bold and "bold" or nil), color or theme.text, 16, bold and "bold" or nil) ty = ty + 22 end
+
+    local c = w.cell and by[w.cell]
+    if c then
+      line(c.name, theme.text, true)
+      line(GOOD[c.kind] or GOOD.other, theme.dim)
+      line(string.format("Ряд %d, місце %d", c.y + 1, c.x + 1), theme.dim)
+      ty = ty + 6
+      if not c.max then line(c.kind == "plate" and "Не зношується" or "Без зносу й нагріву", theme.dim)
+      elseif c.kind == "rod" then
+        line("Лишилось " .. percent(1 - share(c)), tint(c), true)
+        line(d.active and "Вистачить на " .. long(c.max - c.used) or "Роботи ще на " .. long(c.max - c.used))
+      elseif HOT[c.kind] then
+        line("Нагрів " .. percent(share(c)), tint(c), true)
+        line(short(c.used) .. " / " .. short(c.max))
+        local s = c.speed
+        if not s then line("Рахую, чи росте…", theme.dim)
+        elseif s > 0.01 then
+          line("Росте на " .. string.format("%.1f", s):gsub("%.", ",") .. " за секунду", HEAT)
+          line((c.kind == "condensator" and "Заповниться" or "Згорить") .. " через " .. long((c.max - c.used) / s), (c.max - c.used) / s < 600 and theme.red or HEAT)
+        elseif s < -0.01 then line("Остигає", theme.green) else line("Не змінюється", theme.green) end
+      else
+        line("Зношений на " .. percent(share(c)), tint(c), true)
+        if c.speed and c.speed > 0 then line("Вистачить на " .. long((c.max - c.used) / c.speed)) end
+      end
+      ty = ty + 14
+      line("Клацни ще раз, щоб повернутись", theme.dim)
+      v.clip(x, y, width, height)
+      return
+    end
+
+    head("Корпус")
+    local h = d.heat / math.max(1, d.maxHeat)
+    line(short(d.heat) .. " / " .. short(d.maxHeat) .. " (" .. percent(h) .. ")", h > 0.5 and theme.red or h > 0.25 and HEAT or theme.text, true)
+    local s = speed(d.id .. ":hull", d.heat, "hull")
+    local next = h < 0.4 and 0.4 or h < 0.5 and 0.5 or h < 0.7 and 0.7 or h < 0.85 and 0.85 or 1
+    local WHAT = {[0.4] = "Пожежі навколо", [0.5] = "Вода випарується", [0.7] = "Обпече всіх поруч", [0.85] = "Розплавить блоки", [1] = "Вибух"}
+    if not s then line("Рахую, чи росте…", theme.dim)
+    elseif s > 0.05 then line(WHAT[next] .. " через " .. long((d.maxHeat * next - d.heat) / s), theme.red)
+    elseif s < -0.05 then line("Остигає", theme.green) else line(d.heat > 0 and "Не росте" or "Холодний", theme.green) end
+    if d.fluidCooled then
+      ty = ty + 8
+      head("Теплоносій")
+      line("Холодний: " .. short(d.cold) .. " / " .. short(d.coldMax) .. " mB", d.cold < d.coldMax * 0.2 and theme.red or theme.text)
+      line("Гарячий: " .. short(d.warm) .. " / " .. short(d.warmMax) .. " mB", d.warm > d.warmMax * 0.8 and theme.red or theme.text)
+    end
+    -- the same rods together, the shortest life of them
+    local kinds, order, hot, worn = {}, {}, {}, nil
+    for _, e in ipairs(cells) do
+      if e.kind == "rod" then
+        if not kinds[e.name] then kinds[e.name] = {n = 0, left = math.huge} order[#order + 1] = e.name end
+        local k = kinds[e.name]
+        k.n, k.left = k.n + 1, math.min(k.left, (e.max or 0) - (e.used or 0))
+      elseif HOT[e.kind] and e.max then hot[#hot + 1] = e
+      elseif e.kind == "reflector" and e.max and (not worn or share(e) > share(worn)) then worn = e end
+    end
+    ty = ty + 8
+    head("Стрижні")
+    if #order == 0 then line("Немає", theme.red) end
+    for _, n in ipairs(order) do local k = kinds[n] line(k.n .. " × " .. n, theme.text) line("ще на " .. long(k.left), k.left < 600 and theme.red or theme.dim) end
+    table.sort(hot, function(a, b) return share(a) > share(b) end)
+    ty = ty + 8
+    head("Найгарячіші")
+    if #hot == 0 then line("Охолоджувачів немає", theme.dim) elseif hot[1].used == 0 then line("Усі холодні", theme.green) else
+      for i = 1, math.min(4, #hot) do if hot[i].used > 0 and ty + 20 < y + height then line(percent(share(hot[i])) .. "  " .. hot[i].name, tint(hot[i])) end end
+    end
+    if worn and ty + 50 < y + height then ty = ty + 8 head("Відбивачі") line("Найгірший зношений на " .. percent(share(worn)), tint(worn)) end
+    v.clip(x, y, width, height)
+  end
+
   local function details(d, x, y, width, height)
     C.press(w, x + 14, y + 12, 38, 34, "←", function() w.pick = nil C.draw(w) end, theme.title, theme.text)
     v.clip(x + 60, y, width - 580, 60)
@@ -187,6 +311,13 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     local s, sc = status(d)
     v.text(left, y + 94, s, sc, 16)
     bar(x + 22, y + 126, width - 44, 14, part, color)
+    if d.kind == "reactor" then
+      for i, t in ipairs {"Компоненти", "Графік"} do
+        local on = (w.graph and 2 or 1) == i
+        C.press(w, x + width - 22 - (3 - i) * 124, y + 64, 118, 32, t, function() w.graph = i == 2 C.draw(w) end, on and theme.accent or theme.title, on and 0xFFFFFF or theme.text)
+      end
+      if not w.graph then parts(d, x + 22, y + 156, width - 44, height - 168) v.clip(x, y, width, height) return end
+    end
 
     -- the graph: the last half an hour
     local gy, gh = y + 176, math.max(80, height - 346)
@@ -246,7 +377,7 @@ return {name = "Пристрої", color = 0xD9A441, new = function(first)
     if src and d.top and d.top > 0 then fact("Рекорд", short(d.top // 0.1 / 10) .. " EU/т") end
     if d.output then fact("Виробляє", short(d.output) .. " EU/т") end
     if d.steam and d.steam > 0 then fact("Турбін", tostring(d.steam)) end
-    if d.coolant then fact("Охолодження", string.format("%d%%", d.coolant * 100 // 1)) end
+    if d.coolant and d.fluidCooled then fact("Охолодження", string.format("%d%%", d.coolant * 100 // 1)) end
     if d.change then fact("Зміна", rate(d.change) .. " " .. d.unit) end
     if d.kind == "machine" and d.tier then fact("Напруга", string.format("рівень %d", d.tier)) end
     if d.fluidMax and (d.max or d.heat) then fact(d.fluidName or "Рідина", short(d.fluid) .. " / " .. short(d.fluidMax) .. " mB") end

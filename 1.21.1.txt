@@ -1,9 +1,11 @@
-version=1.06
-mod=1.0.5
-news=Кнопка «назад» у маленькому плеєрі радіо на панелі
+version=1.07
+mod=1.0.6
+news=Склад: порядок за модом, назвою чи кількістю, фільтр одного мода
+news=Реактор: усі компоненти, їхній нагрів і скільки ще протримаються
+news=Сповіщення, коли компонент реактора перегрівається
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
-file 22683 192395e7 os/coffee/apps/energy.lua coffee/apps/energy.lua
+file 30801 27c0ce8c os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 5111 a9f6d53a os/coffee/apps/guard.lua coffee/apps/guard.lua
@@ -16,7 +18,7 @@ file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 10879 ebb4fce7 os/coffee/apps/radio.lua coffee/apps/radio.lua
 file 17135 175e8d00 os/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
-file 6125 458308f9 os/coffee/apps/stock.lua coffee/apps/stock.lua
+file 9123 96e7ee26 os/coffee/apps/stock.lua coffee/apps/stock.lua
 file 1996 fa623624 os/coffee/apps/store.lua coffee/apps/store.lua
 file 1793 eb7c0b45 os/coffee/apps/system.lua coffee/apps/system.lua
 file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
@@ -24,5 +26,5 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
-file 4 4bfc8858 os/coffee/version coffee/version
-file 100553 b4e59358 os/init.lua init.lua
+file 4 3cfbb8ce os/coffee/version coffee/version
+file 100761 57d75a70 os/init.lua init.lua
