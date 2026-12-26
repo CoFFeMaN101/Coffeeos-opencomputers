@@ -1,31 +1,34 @@
-version=2.20
+version=2.30
 mod=1.0.8
-news=Сім нових ігор: «Підвал», «Лабіринт», «Танчики», «Біг», «Косинка», «Словко», «Понг»
-news=«Підвал»: стрілялка в старому стилі. Двері на ключах, схованки, бочки, чотири зброї
-news=«Лабіринт»: чотири жуки, і кожен ловить по-своєму
-news=«Танчики» й «Понг» можна вдвох за одним монітором
-news=Нові програми: «Годинник», «Конвертер», «Диспетчер», «Піаніно»
-news=У магазині окремі вкладки для програм та ігор
-news=Повний список у вікні «Що нового»
+news=«3D-принтер»: моделі з форм, готових речей, креслень і кубиків в одній програмі
+news=«HD-голограма»: новий блок, ялинку прикрашаєш сам, модель бази, реактор, годинник
+news=«Принтер»: новий блок, редактор зі шрифтами й картинками, аркуші в рамку
+news=«Сортувальник»: перетягни річ на скриню, і правило готове
+news=«Бездротовий міст» замість кабелю і налаштування проєктора правою кнопкою
+news=«Піаніно» й «Малювання» тепер серед ігор
+news=Нові блоки потребують мод 1.5.0 для гри 1.12.2
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 8782 01393af1 os/coffee/apps/cards.lua coffee/apps/cards.lua
 file 38485 80500e78 os/coffee/apps/cellar.lua coffee/apps/cellar.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 6896 32e8882e os/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
-file 6787 8e3f7cdc os/coffee/apps/drone.lua coffee/apps/drone.lua
+file 8804 0b676fc3 os/coffee/apps/drone.lua coffee/apps/drone.lua
 file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
 file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
+file 15833 1ee6cd70 os/coffee/apps/hd_holo.lua coffee/apps/hd_holo.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
 file 15101 b415881d os/coffee/apps/home.lua coffee/apps/home.lua
 file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 51877 14248810 os/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
-file 9918 250038f1 os/coffee/apps/news.lua coffee/apps/news.lua
+file 12093 a1ff4558 os/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
+file 35019 5a9653c9 os/coffee/apps/page.lua coffee/apps/page.lua
 file 3973 7e05b02c os/coffee/apps/paint.lua coffee/apps/paint.lua
 file 4110 376f9571 os/coffee/apps/piano.lua coffee/apps/piano.lua
 file 4393 7c7e703c os/coffee/apps/pong.lua coffee/apps/pong.lua
@@ -37,7 +40,7 @@ file 10466 e98262e0 os/coffee/apps/robot.lua coffee/apps/robot.lua
 file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
 file 17260 718e5cc8 os/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
-file 11957 85d32b2b os/coffee/apps/sorter.lua coffee/apps/sorter.lua
+file 20198 bfe69565 os/coffee/apps/sorter.lua coffee/apps/sorter.lua
 file 9123 96e7ee26 os/coffee/apps/stock.lua coffee/apps/stock.lua
 file 2461 4fb16f91 os/coffee/apps/store.lua coffee/apps/store.lua
 file 1793 eb7c0b45 os/coffee/apps/system.lua coffee/apps/system.lua
@@ -50,5 +53,5 @@ file 8661 72ff2b62 os/coffee/apps/turret.lua coffee/apps/turret.lua
 file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 4 821ce001 os/coffee/version coffee/version
-file 107728 8c6417dd os/init.lua init.lua
+file 4 9b07d140 os/coffee/version coffee/version
+file 114799 cbc532c5 os/init.lua init.lua

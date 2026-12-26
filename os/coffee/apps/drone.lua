@@ -3,7 +3,7 @@ local v, theme = C.v, C.theme
 
 -- the eyes of a drone; flying itself is done by the mod
 return {name = "Дрон", color = 0x5B6B86, new = function()
-  local w = {w = 680, h = 540, least = {600, 480}, every = 2, page = 1}
+  local w = {w = 720, h = 580, least = {700, 560}, every = 2, page = 1}
   local FAR = {250, 500, 1000, 2000, 5000}
   local was = {}
   -- key, name, what it can be, how it is written
@@ -12,6 +12,7 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
     {"power", "Мотори", {0.6, 0.8, 1, 1.3, 1.6}, function(n) return string.format("%d%%", (n * 100 + 0.5) // 1) end, 1},
     {"tilt", "Кут камери в акро", {0, 10, 20, 30, 45}, function(n) return n .. "°" end, 20},
     {"fov", "Поле зору", {0, 75, 90, 105, 120}, function(n) return n == 0 and "Авто" or n .. "°" end, 0},
+    {"bat", "Батарея", {1, 2, 4, 8, 0}, function(n) return n == 0 and "Без меж" or n == 1 and "Звичайна" or "×" .. n end, 1},
     {"guard", "Захист дому від ТНТ", {0, 25, 50, 100, 200}, function(n) return n == 0 and "Ні" or n .. " м" end, 50},
   }
   local function get(k, usual) return tonumber((C.settings.drone or ""):match("%f[%w]" .. k .. "=([%d.]+)")) or usual end
@@ -21,6 +22,7 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
     t[#t + 1] = k .. "=" .. n
     C.settings.drone = table.concat(t, ";")
     C.saveSettings()
+    C.monitor("setDrones", C.user() or "", C.settings.drone)
     C.draw(w)
   end
 
@@ -50,9 +52,17 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
       C.icon("drone", x + 28, ry + 11, 36)
       v.text(x + 76, ry + 9, C.fit(d.name, width - 330, 16, "bold"), theme.text, 16, "bold")
       local pc = part * 100 // 1
-      if d.lost then
-        v.text(x + 76, ry + 32, C.fit(string.format("Лежить на %d %d %d", d.x, d.y, d.z) .. (d.far and string.format(", %d м звідси", d.far // 1) or ", інший вимір") .. (pc < 2 and ", розряджений" or string.format(", заряд %d%%", pc)), width - 330, 14), theme.accent2, 14)
-        C.press(w, x + width - 230, ry + 11, 104, 36, "Показати", function()
+      local way = d.state == 1 and "Повертається додому, лишилось " .. (d.left or 0) // 1 .. " м, ще " .. C.long(d.time or 0)
+      if way then
+        v.text(x + 76, ry + 32, C.fit(way .. string.format(", заряд %d%%", pc), width - 110, 14), theme.accent2, 14)
+      elseif d.lost then
+        v.text(x + 76, ry + 32, C.fit(string.format(d.state == 2 and "Чекає в повітрі на %d %d %d" or "Лежить на %d %d %d", d.x, d.y, d.z) .. (d.far and string.format(", %d м звідси", d.far // 1) or ", інший вимір") .. (pc < 2 and ", розряджений" or string.format(", заряд %d%%", pc)), width - 90 - 306, 14), theme.accent2, 14)
+        C.press(w, x + width - 316, ry + 11, 92, 36, "Додому", function()
+          local ok, no = C.monitor("recallDrone", d.lost, C.user() or "")
+          if not ok then C.notify("Не полетить", no or "Потрібен новіший мод Coffee PC", "drone") end
+          C.draw(w)
+        end)
+        C.press(w, x + width - 218, ry + 11, 94, 36, "Показати", function()
           local ok = d.far and C.monitor("showPlace", C.user() or "", d.x, d.y, d.z, 30)
           C.notify(ok and "Підсвічую на 30 с" or "Він в іншому вимірі", string.format("%d %d %d", d.x, d.y, d.z), "drone")
         end, theme.field, theme.text)
@@ -62,6 +72,8 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
         local o = was[d.id]
         if not o or now - o.at > 8 then was[d.id] = {at = now, e = d.energy, rate = o and (d.energy - o.e) / (now - o.at) or 0} o = was[d.id] end
         local t = string.format("Заряд %d%%, до нього %d м", pc, d.far // 1)
+        if d.charger == "off" and part < 0.95 then t = t .. ". Зарядник вимкнений, дай редстоун" elseif d.charger == "empty" and part < 0.95 then t = t .. ". У зарядника нема енергії" end
+        if d.state == 2 then t = "Чекає в повітрі. " .. t end
         if part > 0.995 then t = string.format("Заряджений, до нього %d м", d.far // 1) elseif o.rate > 1 then t = t .. ", повний через " .. C.long((d.max - d.energy) / o.rate) end
         v.text(x + 76, ry + 32, C.fit(t, width - 250, 14), part < 0.2 and theme.red or o.rate > 1 and theme.green or theme.dim, 14)
         if d.busy then v.text(x + width - 130, ry + 20, "У повітрі", theme.accent2, 15, "bold")
@@ -74,19 +86,29 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
     end
     local hy = y + height - 100
     v.line(x + 18, hy - 8, x + width - 18, hy - 8, theme.line, 1)
-    for i, t in ipairs {"W A S D — летіти, мишка — дивитись, пробіл і Shift — вище й нижче, Ctrl — швидше", "M — акро, H — додому, N — нічне бачення, Esc — закінчити", "E — підібрати або скинути вантаж, B — скинути запалений ТНТ", "Зарядник OpenComputers поруч (з редстоуном) заряджає дрон сам"} do v.text(x + 18, hy + (i - 1) * 24, C.fit(t, width - 36, 14), theme.dim, 14) end
+    for i, t in ipairs {"W A S D — летіти, мишка — дивитись, пробіл і Shift — вище й нижче, Ctrl — швидше", "H — додому, M — карта (коліщатко міняє масштаб), N — нічне бачення, Esc — вийти", "F — акро, E — підібрати або скинути вантаж, B — скинути запалений ТНТ", "Зарядник OpenComputers поруч (з редстоуном) заряджає дрон сам"} do v.text(x + 18, hy + (i - 1) * 24, C.fit(t, width - 36, 14), theme.dim, 14) end
   end
 
   local function options(x, y, width)
-    for i, s in ipairs(SET) do row(x + 18, y + (i - 1) * 64, s[2], s[3], get(s[1], s[5]), s[4], function(n) set(s[1], n) end) end
-    local by = y + #SET * 64 + 4
+    for i, s in ipairs(SET) do row(x + 18, y + (i - 1) * 60, s[2], s[3], get(s[1], s[5]), s[4], function(n) set(s[1], n) end) end
+    local by = y + #SET * 60 + 6
     for i, o in ipairs {{"auto", "Сам повертається, коли заряду лише на дорогу назад", 1}, {"acro", "Злітати одразу в акро", 0}} do
       local on = get(o[1], o[3]) ~= 0
       v.fill(x + 18, by, 46, 24, on and theme.accent or theme.line, 1, 12)
       v.circle(x + 18 + (on and 34 or 12), by + 12, 9, 0xFFFFFF)
       v.text(x + 76, by + 3, o[2], theme.text, 15)
       C.hit(w, x + 14, by - 4, 460, 32, function() set(o[1], on and 0 or 1) end)
-      by = by + 36
+      by = by + 34
+    end
+    -- what it tells its pilot, and only him
+    local nx = x + 460
+    v.text(nx, y, "Сповіщення, лише тобі", theme.text, 15, "bold")
+    for i, o in ipairs {{"charge", "Мало заряду, розрядився"}, {"way", "Повертається, долетів"}, {"ready", "Зарядився чи не може"}, {"hands", "Хтось забрав"}} do
+      local on, oy = get(o[1], 1) ~= 0, y + 28 + (i - 1) * 38
+      v.fill(nx, oy, 46, 24, on and theme.accent or theme.line, 1, 12)
+      v.circle(nx + (on and 34 or 12), oy + 12, 9, 0xFFFFFF)
+      v.text(nx + 56, oy + 3, C.fit(o[2], width - 460 - 64, 14), theme.text, 14)
+      C.hit(w, nx - 4, oy - 4, width - 462, 32, function() set(o[1], on and 0 or 1) end)
     end
   end
 

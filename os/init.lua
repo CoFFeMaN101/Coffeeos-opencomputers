@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.20"
+local VERSION = "2.30"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -1459,6 +1459,139 @@ coffee = {
     return saveSettings()
   end,
   passRight = passRight,
+  -- a column of settings that can be longer than its place: rows put themselves one under another. Its window calls C.slide(self, x) in move,
+  -- self.held = nil in up and C.turn(self, d) in scroll
+  panel = function(w, x, y, width, height, key)
+    w.tops, w.falls = w.tops or {}, w.falls or {}
+    local p = {x = x, width = width, y = y - (w.tops[key] or 0)}
+    local function seen(h) return p.y + h > y and p.y < y + height end
+    local function click(cx, cy, cw, ch, f)
+      local a, b = math.max(cy, y), math.min(cy + ch, y + height)
+      if b > a then hit(w, cx, a, cw, b - a, f) end
+    end
+    v.clip(x - 4, y, width + 8, height)
+    function p.gap(n) p.y = p.y + n end
+    function p.head(t) if seen(24) then v.text(x, p.y + 6, fit(t, width, 13, "bold"), theme.dim, 13, "bold") end p.y = p.y + 27 end
+    function p.words(t)
+      local cur = ""
+      local function out() if seen(20) then v.text(x, p.y, cur, theme.dim, 13) end p.y = p.y + 18 end
+      for word in t:gmatch("%S+%s*") do if cur ~= "" and v.textWidth(cur .. word, 13) > width then out() cur = "" end cur = cur .. word end
+      out()
+      p.y = p.y + 6
+    end
+    local function key_(cx, cy, cw, ch, t, f, on, size)
+      v.fill(cx, cy, cw, ch, on and theme.accent or theme.title, 1, 9)
+      middle(cx, cy, cw, ch, fit(t, cw - 8, size or 15), on and 0xFFFFFF or theme.text, size or 15)
+      click(cx, cy, cw, ch, function(_, a, b) f(a, b) if w.layer then draw(w) end end)
+    end
+    function p.button(t, f, on, h) h = h or 32 if seen(h) then key_(x, p.y, width, h, t, f, on) end p.y = p.y + h + 6 end
+    -- several in a line: {name, f, on}
+    function p.line(l, cols)
+      cols = cols or #l
+      local cw = (width - (cols - 1) * 6) / cols
+      for i, b in ipairs(l) do
+        if (i - 1) % cols == 0 and i > 1 then p.y = p.y + 36 end
+        if seen(30) then key_(x + (i - 1) % cols * (cw + 6), p.y, cw, 30, b[1], b[2], b[3], cw < 60 and 14 or nil) end
+      end
+      p.y = p.y + 38
+    end
+    function p.step(name, now, set, least, most, by, write)
+      if seen(30) then
+        v.text(x, p.y + 6, fit(name, width - 104, 15), theme.text, 15)
+        v.fill(x + width - 98, p.y, 98, 28, theme.title, 1, 9)
+        middle(x + width - 70, p.y, 42, 28, write and write(now) or tostring(now), theme.text, 14)
+        for i, d in ipairs {-1, 1} do
+          local bx = x + width - (i == 1 and 98 or 30)
+          middle(bx, p.y, 30, 27, d < 0 and "−" or "+", theme.text, 17)
+          click(bx, p.y, 30, 28, function() set(math.max(least, math.min(most, now + d * (by or 1)))) if w.layer then draw(w) end end)
+        end
+      end
+      p.y = p.y + 34
+    end
+    -- one of many: l is a list of {value, name}
+    function p.pick(name, l, now, set)
+      if seen(56) then
+        v.text(x, p.y, name, theme.dim, 13, "bold")
+        local t = "?"
+        for _, o in ipairs(l) do if o[1] == now then t = o[2] end end
+        v.fill(x, p.y + 20, width, 32, theme.title, 1, 9)
+        v.text(x + 12, p.y + 27, fit(t, width - 40, 15), theme.text, 15)
+        local ax, ay = x + width - 20, p.y + 36
+        v.line(ax - 5, ay - 2, ax, ay + 3, theme.dim, 2)
+        v.line(ax, ay + 3, ax + 5, ay - 2, theme.dim, 2)
+        click(x, p.y + 20, width, 32, function()
+          local m = {}
+          for _, o in ipairs(l) do m[#m + 1] = {o[2], function() set(o[1]) if w.layer then draw(w) end end} end
+          local sx, sy = coffee.at(w, x, ay + 20)
+          openPopup(sx, sy, m)
+        end)
+      end
+      p.y = p.y + 60
+    end
+    function p.slider(name, now, least, most, set)
+      if seen(44) then
+        v.text(x, p.y, name, theme.dim, 13, "bold")
+        local k = math.max(0, math.min(1, (now - least) / (most - least)))
+        v.fill(x, p.y + 28, width, 5, theme.title, 1, 2)
+        v.fill(x, p.y + 28, width * k, 5, theme.accent, 1, 2)
+        v.circle(x + width * k, p.y + 30, 8, 0xFFFFFF)
+        click(x - 6, p.y + 18, width + 12, 26, function(_, mx)
+          w.held_ = function(q) set(least + math.max(0, math.min(1, (q - x) / width)) * (most - least)) end
+          w.held_(mx)
+          if w.layer then draw(w) end
+        end)
+      end
+      p.y = p.y + 50
+    end
+    function p.switch(name, on, set)
+      if seen(28) then
+        v.text(x, p.y + 4, fit(name, width - 56, 15), theme.text, 15)
+        v.fill(x + width - 46, p.y, 46, 24, on and theme.accent or theme.line, 1, 12)
+        v.circle(x + width - (on and 12 or 34), p.y + 12, 9, 0xFFFFFF)
+        click(x, p.y - 2, width, 28, function() set(not on) if w.layer then draw(w) end end)
+      end
+      p.y = p.y + 34
+    end
+    -- squares of colour or pictures of items: l is a list of {value, colour or item}
+    function p.squares(l, now, set, cols)
+      cols = cols or 6
+      local s = (width - (cols - 1) * 5) / cols
+      for i, o in ipairs(l) do
+        local cx, cy = x + (i - 1) % cols * (s + 5), p.y + (i - 1) // cols * (s + 5)
+        if cy + s > y and cy < y + height then
+          if type(o[2]) == "number" then v.fill(cx, cy, s, s, o[2], 1, 7) else v.fill(cx, cy, s, s, theme.title, 1, 7) v.item(cx + (s - 32) // 2, cy + (s - 32) // 2, 32, o[2]) end
+          if o[1] == now then v.outline(cx - 1, cy - 1, s + 2, s + 2, 0xFFFFFF, 3, 8) end
+          click(cx, cy, s, s, function() set(o[1], o) if w.layer then draw(w) end end)
+        end
+      end
+      p.y = p.y + math.ceil(#l / cols) * (s + 5) + 6
+    end
+    function p.custom(h, f) if seen(h) then f(p.y, click) end p.y = p.y + h end
+    function p.done()
+      v.clip()
+      local all = p.y + (w.tops[key] or 0) - y
+      w.falls[key] = {x - 8, y, width + 16, height, math.max(0, all - height)}
+      if (w.tops[key] or 0) > w.falls[key][5] then w.tops[key] = w.falls[key][5] end
+      if all > height then v.fill(x + width + 3, y + height * (w.tops[key] or 0) / all, 3, height * height / all, theme.line, 1, 1) end
+    end
+    return p
+  end,
+  -- the wheel over one of its panels
+  turn = function(w, d, mx)
+    for k, f in pairs(w.falls or {}) do if mx and mx >= f[1] and mx < f[1] + f[3] then w.tops[k] = math.max(0, math.min(f[5], (w.tops[k] or 0) - d * 60)) draw(w) return true end end
+  end,
+  -- the mouse goes on with a slider in its hand; true while there is one
+  slide = function(w, mx)
+    if not w.held_ then return end
+    w.held_(mx)
+    if computer.uptime() - (w.drawnAt or 0) > 0.05 then w.drawnAt = computer.uptime() draw(w) end
+    return true
+  end,
+  -- some programs come in two editions: the newer one needs a newer mod
+  file = function(id)
+    local new = {holo = {"hd_holo", "hologram"}, print3d = {"maker", "cubes"}, printer = {"page", "print"}}
+    return new[id] and v[new[id][2]] and new[id][1] or id
+  end,
   -- a picture from the internet; done(name of the file) once it is on the disk
   fetch = function(address, done)
     local ok, why = monitor("fetchPicture", user or "", address)
@@ -1491,10 +1624,10 @@ coffee.catalog = {
   stock = {"Склад", "Що й скільки лежить у скринях"},
   home = {"Дім", "Світло, важелі й автоматика"},
   drone = {"Дрон", "Політ від першої особи"},
-  holo = {"Голограма", "Ялинка, модель бази, заряд і годинник"},
+  holo = {"Голограма", "Ялинка, база, батарея, планета, своя модель"},
   turret = {"Захист", "Турелі, свої й чужі, тривога"},
   robot = {"Робот", "Копає, будує й доглядає ліс"},
-  sorter = {"Сортувальник", "Розкладає речі по скринях за правилами"},
+  sorter = {"Сортувальник", "Перетягни річ на скриню, і це вже правило"},
   geo = {"Геоаналізатор", "Що під землею, шар за шаром"},
   radar = {"Радар", "Хто рухається біля датчика"},
   guard = {"Охорона", "Хто приходив і хто відкривав скрині"},
@@ -1503,8 +1636,8 @@ coffee.catalog = {
   paint = {"Малювання", "Намалюй що завгодно, навіть шпалери"},
   calc = {"Калькулятор", "Рахує й пам'ятає"},
   radio = {"Радіо", "Лише звук. Грає з монітора й колонок"},
-  printer = {"Принтер", "Друк на папері, у книгах, бірках і картах"},
-  print3d = {"3D-принтер", "Свої блоки: намалюй форму й надрукуй"},
+  printer = {"Принтер", "Тексти з картинками: набери й надрукуй"},
+  print3d = {"3D-принтер", "Склади свій блок і надрукуй"},
   tetris = {"Тетріс", "Класика: стрілки рухають, пробіл кидає"},
   g2048 = {"2048", "Складай однакові числа стрілками"},
   mines = {"Сапер", "Знайди всі міни й не підірвись"},
@@ -1522,7 +1655,7 @@ coffee.catalog = {
   convert = {"Конвертер", "Незер, енергія, стаки, час"},
 }
 coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake"}
-coffee.games = {cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
+coffee.games = {piano = true, paint = true, cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
 -- what the mod of the monitor can do; a program that needs more isn't offered
 function coffee.can(name)
   local m = v.getMonitor()
@@ -1536,7 +1669,7 @@ end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
 function coffee.install(id)
   if byId(id) or not coffee.catalog[id] then return true end
-  local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua", id)
+  local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. coffee.file(id) .. ".lua", id)
   if not a then return false, why end
   if not coffee.has(id) then settings.apps = settings.apps == "" and id or settings.apps .. "," .. id end
   local ok, e = saveSettings()
@@ -1573,7 +1706,7 @@ function coffee.under(x, y)
 end
 
 for _, id in ipairs {"files", "term", "store", "settings", "system", "center", "view", "news"} do
-  local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua", id)
+  local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. coffee.file(id) .. ".lua", id)
   if not a then error("CoffeeOS: " .. id .. ": " .. why, 0) end
 end
 
@@ -1616,7 +1749,7 @@ if settings.base ~= "1" then
   if before then settings.apps = "web,energy,stock,guard,notes,paint,calc" .. (settings.apps ~= "" and "," .. settings.apps or "") end
   saveSettings()
 end
-for id in settings.apps:gmatch("[^,]+") do if coffee.catalog[id] and not byId(id) then loadApp(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua", id) end end
+for id in settings.apps:gmatch("[^,]+") do if coffee.catalog[id] and not byId(id) then loadApp(computer.getBootAddress(), "coffee/apps/" .. coffee.file(id) .. ".lua", id) end end
 
 function openFile(p, d)
   d = d or fs.home()
@@ -1624,6 +1757,7 @@ function openFile(p, d)
   if p:find("%.paint$") then open("paint", f)
   elseif p:find("%.jpe?g$") then open("view", f)
   elseif p:find("%.3dm$") and d == fs.home() then open("print3d", f)
+  elseif p:find("%.page$") and d == fs.home() and v.print then open("printer", f)
   elseif (invoke(d, "size", p) or 0) > 65536 then message("Завеликий файл", "Редактор відкриває файли до 64 КБ")
   else open("notes", f) end
 end
@@ -1869,7 +2003,7 @@ function on.hd_up(_, x, y, b)
   if focus and focus.up then focus:up(x - focus.x + M, y - focus.y + M, b) end
 end
 function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)}) do if w.web and w:web(id, what, value) then return end end end
-function on.hd_scroll(_, x, y, d) local w = under(x, y) if w and w.scroll then w:scroll(d) end end
+function on.hd_scroll(_, x, y, d) local w = under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
 function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
 function on.hd_close()
   on.hd_up(nil, 0, 0, 0)
@@ -1938,6 +2072,8 @@ function on.hd_browser(_, who, now, all)
   for _, w in ipairs(windows) do if w.app.id == "settings" then draw(w) end end
 end
 -- a picture from the internet, or one dropped on the game's window
+function on.hd_blocks(_, words, lines) if coffee.blocks then coffee.blocks(words, lines) end end
+function on.hd_printed() notify("Надруковано", "Забери аркуші з принтера", "printer") end
 function on.hd_picture(_, ok, name)
   local done = wanted
   wanted = nil
