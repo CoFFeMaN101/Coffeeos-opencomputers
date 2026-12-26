@@ -1,13 +1,13 @@
-# група <Tab> назва <Tab> адреса потоку
+# @вкладка, під нею: група <Tab> назва <Tab> адреса потоку <Tab> жанр (можна без нього)
+@Користувацьке радіо
 Українські	Хіт FM	http://online.hitfm.ua/HitFM
 Українські	Хіт FM: найкраще	http://online.hitfm.ua/HitFM_Best
 Українські	Хіт FM: топ	http://online.hitfm.ua/HitFM_Top
 Українські	Хіт FM: українське	http://online.hitfm.ua/HitFM_Ukr
+Українські	Хіт FM (запасна адреса)	http://195.95.206.17:8000/HitFM_bak
 Українські	Радіо ROKS	http://online.radioroks.ua/RadioROKS
 Українські	Радіо ROKS: Hard'n'Heavy	http://online.radioroks.ua/RadioROKS_HardnHeavy
 Українські	Kiss FM	http://online.kissfm.ua/KissFM
-Українські	Радіо Relax	http://online.radiorelax.ua/RadioRelax
-Українські	Мелодія FM	http://online.melodiafm.ua/MelodiaFM
 Українські	Люкс FM	http://icecastlv.luxnet.ua/lux_mp3
 Українські	Наше радіо	http://online.nasheradio.ua/NasheRadio
 Українські	NRJ	http://cast.mediaonline.net.ua/nrj320
@@ -26,6 +26,540 @@
 1.FM	Jamz	http://strm112.1.fm/jamz_mobile_mp3?aw_0_req.gdpr=true
 1.FM	Top 40 Ballads	http://strm112.1.fm/top40ballads_mobile_mp3?aw_0_req.gdpr=true
 1.FM	Club	http://strm112.1.fm/club_mobile_mp3?aw_0_req.gdpr=true
+Інше	Без назви	http://18093.live.streamtheworld.com/SP_R4694819_SC
+@Радіо з ETS 2
+Для далекобійників	Simulator Radio	http://radio.simulatorradio.com:8002/stream.mp3	Sim radio
+Для далекобійників	Truckers Rave	http://live.eugenijus.lt:9000/eugenijus	Hardcore, Techno
+Для далекобійників	TruckersFM	https://radio.truckers.fm/	Sim radio
+Для далекобійників	Trucknet Radio	http://stream.ueteknik.se:8000/trucknetradio/;	Rock and Metal
+Для далекобійників	TruckSimFM	http://radio.trucksim.fm:8000/stream	Sim radio
+Для далекобійників	TruckStopRadio	https://oreo.truckstopradio.co.uk/radio/8000/radio.mp3	Sim radio
+Австрія	Austrian Rock Radio	http://live.antenne.at/arr	Rock
+Австрія	Proton FM	http://www.radioproton.at:8000/proton	Local
+Австрія	Radio Alpenstar	https://server7517.streamplus.de/stream.mp3	Folk
+Австрія	Radio FM4	https://orf-live.ors-shoutcast.at/fm4-q1a	Indie, Alternative
+Австрія	Radio Klassik	https://radioklassikstephansdom.ice.infomaniak.ch/radioklassikstephansdom.mp3	Classic
+Австрія	Soundstorm Relax Radio	https://stream.soundstorm-radio.com/radio/8000/radio.mp3	Electronic
+Азербайджан	AutoLife Azerbaijan	https://radio.autoliferadio.com:8090/radio	Jazz, Pop
+Албанія й Косово	Chill Radio	https://eu8.fastcast4u.com/proxy/chillradio?mp=/1	Variety
+Албанія й Косово	Club FM	https://cp1.sednastream.com/proxy/clubfm?mp=/;stream.mp3	Adult Contemporary
+Албанія й Косово	Club FM SQ	https://cp1.sednastream.com/proxy/clubfm?mp=/stream	Adult Contemporary
+Албанія й Косово	MCN Radio	http://46.183.121.48:8000/mcn	Pop, Hip-hop
+Албанія й Косово	Radia Kosova 1	http://radio.rtklive.com:8088/;	News
+Албанія й Косово	Radia Kosova 2	http://radio.rtklive.com:8098/;	News
+Албанія й Косово	Radio Aurumun	https://stream.zeno.fm/1nykd3t9f7qtv	Folk
+Албанія й Косово	Radio Fontana	https://live.radiostreaming.al:8010/;stream.mp3	Pop
+Албанія й Косово	Radio Ilirida	http://eu1.reliastream.com:8015/stream.mp3	Folk
+Албанія й Косово	Radio Kosova e Lirë	https://radiokos.radioca.st/;	News
+Албанія й Косово	Radio Llapi	http://radio.1dhe1.com:8555/;	Folk, Sports
+Албанія й Косово	Radio Mergimi	https://mars.streamerr.co/8114/stream	Folk
+Албанія й Косово	Radio Muzika	https://cast3.asurahosting.com/proxy/mrika/;stream.mp3	Folk
+Албанія й Косово	Radio Shqip	https://cp1.sednastream.com/proxy/radioshqip?mp=/stream	Albanian Music
+Албанія й Косово	Radio Tirana 1	http://79.106.48.2:8000/radiotirana1	News, Talk
+Албанія й Косово	Radio Tirana Classic	http://79.106.48.2:8000/radiotiranaklasik1	Classic
+Албанія й Косово	Radio Viciana	http://radioviciana.org:8030/;	Folk
+Англомовні	1.FM - Country One	http://strm112.1.fm/country_mobile_mp3	Country
+Англомовні	181.FM - 90's Country	http://relay.181.fm:8050	90s
+Англомовні	181.FM - Highway 181	http://relay.181.fm:8018	Country
+Англомовні	181.FM - Kickin' Country	http://relay.181.fm:8130	Country
+Англомовні	181.FM - Real Country	http://relay.181.fm:8034	Country
+Англомовні	181.FM - The Front Porch	http://relay.181.fm:8016	Bluegrass
+Англомовні	242 Radio	https://eu1.reliastream.com/proxy/radioala?mp=/stream	Pop
+Англомовні	Absolute Irish Radio	https://25583.live.streamtheworld.com/ABSOLUTE_IRELAND.mp3	Country, Irish
+Англомовні	Atomic Radio	https://solid41.streamupsolutions.com/proxy/etclcnhl/stream	80s, 90s
+Англомовні	Baars Classic Rock	https://stream.iceradio.nl/baarsclassicrock	Rock
+Англомовні	Belfast 89 FM	https://uksoutha.streaming.broadcast.radio/belfastfm	Retro
+Англомовні	BigRig FM	https://radio.bigrig.fm/	Country
+Англомовні	Carlow FM	https://s21.myradiostream.com/:14706/listen.mp3	Adult Contemporary
+Англомовні	Celtic Music Radio	https://uksoutha.streaming.broadcast.radio/celtic	Local
+Англомовні	Club FM EN	https://c6.radioboss.fm:8225/stream	Electronic, House
+Англомовні	Drive 105	http://icecast.easystream.co.uk:8000/drive105	Pop
+Англомовні	Dublin City FM	https://listen-dublincity.sharp-stream.com/dublin_city.mp3	Pop
+Англомовні	Energy Dance	https://play.digitalaudio.ie/listen/energy/ENERGY	Electronic, House
+Англомовні	Geratest Hits Non-Stop	https://strw3.openstream.co/422?aw_0_1st.collectionid%3D7465%26stationId%3D7465%26publisherId%3D242%26k%3D1772636426	Variety
+Англомовні	Heart Scotland	https://media-ssl.musicradio.com/HeartGlasgowMP3	Variety
+Англомовні	Island FM	https://sp3.streams.ovh/8014/stream	Electronic
+Англомовні	Jazz London Radio	http://radio.canstream.co.uk:8075/live.mp3	Jazz
+Англомовні	Kanal 103	http://radiostream.neotel.mk/kanal103	Alternative
+Англомовні	LBC	http://ice-the.musicradio.com:80/LBC973MP3Low	Talk
+Англомовні	News Talk	https://live-bauerie.sharp-stream.com/NT	News, Talk
+Англомовні	NTS Radio	https://stream-relay-geo.ntslive.net/stream	Variety
+Англомовні	One World Radio	https://25693.live.streamtheworld.com/OWR_INTERNATIONAL.mp3	Electronic
+Англомовні	Original 106	https://listen-original.sharp-stream.com/original106.mp3	News, Talk
+Англомовні	PlanetRadio.ie ClassicHits	https://media.planetradio.ie/radio/8000/OnAir	Adult Contemporary
+Англомовні	Power FM	http://war.powerfm.org:8000/powerfm.mp3	Electronic, House
+Англомовні	Radio Bloodstream	http://uk1.internet-radio.com/proxy/bloodstream?mp=/stream	Rock
+Англомовні	Radio Caroline	http://sc8.radiocaroline.net:8040/	Rock
+Англомовні	Radio Nova	https://22193.live.streamtheworld.com/RADIONOVA.mp3	Rock
+Англомовні	RTÉ 2 fm	https://27863.live.streamtheworld.com/RTE_2FM_INT.mp3?tdsdk=rte	Top 40
+Англомовні	RTÉ Radio 1	https://21633.live.streamtheworld.com/RTE_1_INT.mp3?tdsdk=rte	News, Talk
+Англомовні	Smooth Chill	http://media-sov.musicradio.com/ChillMP3	Chill
+Англомовні	Smooth Radio	http://media-ice.musicradio.com/SmoothLondonMP3	Adult Contemporary
+Англомовні	Smooth Radio Scotland	https://media-ssl.musicradio.com/SmoothScotlandMP3	Rock, Pop
+Англомовні	The Funky Channel	https://cast3.asurahosting.com/proxy/breakou1/stream	Disco
+Англомовні	The Music Machine 1	https://listen-msmn1.sharp-stream.com/nme1.mp3	Indie
+Англомовні	The Music Machine 2	https://listen-msmn2.sharp-stream.com/nme2.mp3	Indie
+Англомовні	Trancetechnique	http://s11.ssl-stream.com:8034/;	Electronic
+Англомовні	Water Ford Gold Radio	http://148.251.43.231:8037/stream	Retro
+Англомовні	Your City Radio	https://c28.radioboss.fm:18234/stream	Indie
+Бельгія	De Jukebox	http://s35.myradiostream.com:14472/;	Retro
+Бельгія	Depeche Mode Radio	https://c2.radioboss.fm:8494/stream	Electronic
+Бельгія	MNM	https://vrt.streamabc.net/vrt-mnm-mp3-128-9205274	Pop
+Бельгія	Nuts Radio	https://manager8.streamradio.fr:1485/stream	Adult Contemporary
+Бельгія	Radio Contact	https://radiocontact.ice.infomaniak.ch/radiocontact-mp3-192.mp3	Adult Contemporary
+Бельгія	Radio Gompel	http://caster05.streampakket.com:8916/radiogom	Retro
+Бельгія	Versuz Radio By Top	https://27863.live.streamtheworld.com/TOPVERSUZ.mp3	Elecronic
+Бельгія	VRT Radio 2	https://vrt.streamabc.net/vrt-radio2antwerpen-mp3-128-8732799	Pop
+Бельгія	VRT Radio 2 Antwerpen	https://icecast.vrtcdn.be/ra2ant-high.mp3	Adult Contemporary
+Бельгія	VRT Radio 2 Vlaams-Brabant-Brussels	https://icecast.vrtcdn.be/ra2vlb-high.mp3	Adult Contemporary
+Бельгія	VRT Radio1-Brussels	http://icecast.vrtcdn.be/radio1-high.mp3	News, Talk
+Болгарія	Astra Plus	https://radio.jump.bg/proxy/aleksan3/stream	Pop, talk
+Болгарія	Djent Core	https://a6.asurahosting.com:7350/radio.mp3	Metal
+Болгарія	Hit Radio Ultra	https://a10.asurahosting.com:7600/radio.mp3	Retro
+Болгарія	Radio Bella	https://online.radiobella.com/listen/radio.bella/radio.mp3	Folk
+Болгарія	Radio City (Радио Сити)	http://stream.radioreklama.bg/city64	Pop
+Болгарія	Radio FM+ (Радио FM+)	http://193.108.24.21:8000/fmplus	Adult Contemporary
+Болгарія	Radio Fresh (Радио Фреш)	http://193.108.24.21:8000/fresh	Pop
+Болгарія	Radio Horo	http://g5.turbohost.eu:8020/stream256	Folk
+Болгарія	Tangra Mega Rock	http://stream-03.radiotangra.com/Tangra-middle	Rock
+Боснія і Герцеговина	Kalman Radio	http://188.40.62.20:8004/stream	Folk
+Боснія і Герцеговина	Kameleon	http://138.201.198.218:8075/;stream.nsv	Adult Contemporary
+Боснія і Герцеговина	Običan Radio Mostar	https://stream.leftor.com/proxy/obicanin/stream/;stream.mp3	Rock, Pop
+Боснія і Герцеговина	POP FM BS	http://188.40.62.20:8032/;stream.nsv	Pop, Folk
+Боснія і Герцеговина	Radio M	http://team-data.ba:8030/;?type=http&nocache=57	Rock, Pop, News
+Боснія і Герцеговина	RSG	https://stream.rsgmedia.ba/listen/radio_stari_grad/radio.mp3	Adult Contemporary
+Греція	1055 Rock	http://radio.1055rock.gr:30000/105	Rock
+Греція	80sMania-radio	http://158.69.114.190:8065/stream	80s hits
+Греція	89FMRainbow	https://stream.radiojar.com/083wqknmsuhvv	Rock
+Греція	Alepou Radio	https://stream.radiojar.com/h693vkmhe5uvv	Pop
+Греція	Best Radio	https://best.live24.gr/best1222	Electronic
+Греція	Blue Radio	http://centova32.instainternet.com:8033/stream	Blues
+Греція	BluesWave Radio	https://blueswave.radio:8000/blueswave	Blues
+Греція	Bottle o' Groove	https://stream.radiojar.com/n8buhxbsk9duv	Blues
+Греція	Cosmo Radio	http://eco.onestreaming.com:8689/;	Talk and News
+Греція	DreamCity Web Radio	https://cast.streams.ovh:9362/;	Blues
+Греція	Erotas FM online	http://eco.onestreaming.com:8368/;	Folk, Pop and Rock
+Греція	Eroticos FM	https://eu1.fastcast4u.com/proxy/nmarog01?mp=/1	Pop
+Греція	Fly 104	https://imagine2.radioca.st/;stream.nsv	Electronic
+Греція	Glenti FM	https://onairmediagroup.live24.gr/glenti1011xanthi?us_privacy=1YNY	Folk
+Греція	Imagine FM	https://imagine897.radioca.st/;stream.nsv	Pop
+Греція	Jazz Radio - Just Jazz	https://live.radioart.com/fJust_jazz.mp3?dlid=	Jazz and Swing
+Греція	Kalamaria FM	https://ice.greekstream.net/gnomi	Hits
+Греція	Kiss FM GR	https://kissfm.live24.gr/kissfmathens	Rock and Pop
+Греція	Kosmos	https://radiostreaming.ert.gr/ert-kosmos	Pop
+Греція	Kosmos Jazz	https://radiostreaming.ert.gr/ert-webjazz	Jazz and Swing
+Греція	Kritikos FM	http://dione.shoutca.st:8443/;?1619626151706	Pop and Folk
+Греція	Legend FM	https://onairmediagroup.live24.gr/legend1016xanthi	Rock and Metal
+Греція	Love Radio	https://loveradio-her.live24.gr/loveradio-her2	Folk, Pop and Rock
+Греція	MAGIC FM 98.2	https://netradio.live24.gr/magic982	Pop
+Греція	MC45	https://solid2.streamupsolutions.com/proxy/wddmcway/stream	Rap
+Греція	Metropolis 95.5	https://metromedia.live24.gr/metropolis955thess	Talk and News
+Греція	Musicafe Radio	https://stream.zeno.fm/cngtgn2wea0uv	Oldies
+Греція	Pepper	https://stream.radiojar.com/pepper	Jazz and Swing
+Греція	Radio 1	http://111.gr:8000/;	Pop
+Греція	Radio Art - Country	http://air.radioart.com/fCountry.mp3?dlid=	Country
+Греція	Radio Art - Just Blues	http://air.radioart.com/fJust_blues.mp3?dlid=	Blues
+Греція	Radio Astro	http://eco.onestreaming.com:8099/;	Rock and Pop
+Греція	Radio ENA	https://stream.radiojar.com/t0x7dyqmsuhvv	Pop and Folk
+Греція	RadiOi	https://eu4.fastcast4u.com/proxy/nikoud00?mp=/1	Punk and Rock
+Греція	Rain Music Radio	https://thanasis.radioca.st/stream?	Jazz and Hip-Hop
+Греція	Real FM	https://realfm.live24.gr/realfm	Talk and News
+Греція	Republic FM	https://metromedia.live24.gr/republicthess	Electronic
+Греція	RnB Hits Radio	https://stream.zeno.fm/ax5v5k9b2hhvv	Hip-Hop and RnB
+Греція	Rock Club	https://stream.zeno.fm/av7zrzlnf3huv	Heavy Metal
+Греція	Rock Lab Radio	https://stream.zeno.fm/5fcz2fkbqtzuv	Classic Rock and Metal
+Греція	ROFA Station	https://duthradio.ddns.net:8010/radio.mp3	Rap
+Греція	Sferikos.gr	http://eco.onestreaming.com:8012/;	Pop
+Греція	Skai	https://skai.live24.gr/skai1003-2	Talk and News
+Греція	Sport FM	https://sportfm.live24.gr/sportfm7712	Talk and News
+Греція	Stigma Radio 97.6	https://sp3.streams.ovh/8062/stream	Jazz and Pop
+Греція	Super FM	http://dione.shoutca.st:8530/;	Pop and Folk
+Греція	Trance Athena	http://cast.streams.ovh:8008/stream	Trance
+Греція	Vanilla Radio Fresh Flavors	https://fresh.vanillaradio.com:8009/live	Hip-Hop
+Греція	YES!	https://ams-pioneer02.dedicateware.com:1060/;?type=http	Pop
+Греція	Zeppelin 106.7	https://radiostreaming.ert.gr/ert-zeppelin	Rock
+Греція	Zucca Radio	https://stream.zuccaradio.com/stream	Pop
+Греція	Ράδιο Τοξότης	https://eco.onestreaming.com/proxy/toxotis/stream	Pop
+Данія	myROCK	http://stream.myrock.fm/myrock128	Rock
+Данія	Radio 100	https://live-bauerdk.sharp-stream.com/radio100_dk_mp3	Adult Contemporary
+Данія	Retro Radio	http://streammp3.retro-radio.dk/retro-mp3	Oldies
+Данія	The Voice	https://live-bauerdk.sharp-stream.com/thevoice_dk_mp3	Pop
+Естонія	ERR Raadio 2	http://icecast.err.ee/raadio2.mp3	Various
+Естонія	Raadio 2	http://icecast.err.ee:80/raadio2.mp3	Pop
+Естонія	Raadio 4	http://icecast.err.ee/raadio4madal.mp3	Various
+Естонія	Sky Plus	https://edge04.cdn.bitflip.ee:8888/SKYPLUS?_i=d5975c86	Pop
+Естонія	Viker raadio	http://icecast.err.ee/vikerraadio.mp3	Pop, News
+Ірландія	Raidió Fáilte	https://radio.canstream.co.uk:9072/live.mp3	Talk
+Ісландія	FlashBack FM	https://ice-11.spilarinn.is/flashback	Pop
+Ісландія	K100	https://ice-11.spilarinn.is/kaninnmobile	Local
+Ісландія	Retro 895	https://ice-11.spilarinn.is/retromobile	Retro
+Ісландія	RÚV Rás 1	http://netradio.ruv.is/ras1.mp3	Variety
+Ісландія	RÚV Rás 2	http://netradio.ruv.is/ras2.mp3?type=.mp3	Sport, News
+Ісландія	Útvarp Saga	https://stream.utvarpsaga.is/Hljodver	News, Talk
+Іспанія	1000 Hits Love	https://ais-sa2.cdnstream1.com/2210_128.mp3	Retro, Romantic
+Іспанія	Activa FM	https://stream.emisorasmusicales.net/radio/8000/activafm-alicante.mp3	Pop, Top 40
+Іспанія	Gold FM Canarias	https://panel.amediastream.eu:9500/goldfm	Retro
+Іспанія	Loca FM Dub Techno	http://s02.fjperezdj.com:8066/live	Electronic, Dubtechno
+Іспанія	Radio Cope	https://flucast-rb03-02.flumotion.com/cope/net1.mp3	Pop, Talk
+Іспанія	Radio Corázon	https://stream.emisorasmusicales.net/listen/corazon_fm/corazonfm.mp3	Pop, Romantic
+Іспанія	Rock66	https://streaming2.elitecomunicacion.es:8046/stream	Rock
+Іспанія	Splash Coffee	https://ais-sa2.cdnstream1.com/2345_128.mp3	Lounge, New Age
+Іспанія	Vicente Radio	https://radio.vicentellopis.es/radio/8000/stream	Variety
+Італія	70 80 Hits HQ	http://nr8.newradio.it:9574/stream	Classical Hits
+Італія	Adagio Radio	https://stream.tunerplay.com/listen/adagioradio/adagioradio.mp3	Classical Hits
+Італія	Antenna Web	https://assisi.radioantennaweb.com/AntennaWeb	Rock
+Італія	Giornale Radio All News	https://gr.fluidstream.eu/gr1.mp3	News, Talk
+Італія	Giornale Radio Dolce La Vita	https://gr.fluidstream.eu/gr7.mp3?FLID=8	Adult Contemporary
+Італія	Italy Classical Radio	http://philae.shoutca.st:8204/stream	Classical
+Італія	Love FM	https://ice07.fluidstream.net/lovefm.mp3	Pop
+Італія	Radio Contact Italy	https://radiocontactitaly.stream.laut.fm/radiocontactitaly	Funk, Disco
+Італія	Radio Futuro Web	https://cast3.server89.com:8110/radio.mp3	Pop
+Італія	Radio Mille Cuori	http://sr2.inmystream.info:8048/stream	Pop
+Італія	Radio Sorrriso	http://wma02.fluidstream.net:2250/;	Variety
+Італія	Radio Suono Italy	https://stream.zeno.fm/rtqp066geq8uv	Adult Contemporary
+Італія	Radio WOW	https://str01.fluidstream.net/fluid_wow.mp3	Electronic
+Італія	RAI Radio 1	https://icecdn-19d24861e90342cc8decb03c24c8a419.msvdn.net/icecastRelay/S16355530/Q4zh3NTu28Rx/icecast	News, Talk
+Італія	RAI Radio 4 Light	http://icestreaming.rai.it/4.mp3	Rock
+Італія	Rai Radio Live	https://icecdn-19d24861e90342cc8decb03c24c8a419.msvdn.net/icecastRelay/S37263178/NDUDX4zRfi1K/icecast	Variety
+Італія	RSI Rete Tre	http://livestreaming-node-3.srg-ssr.ch/srgssr/retetre/mp3/128	Rock, Pop
+Італія	RSI Rete Uno	https://livestreaming-node-1.srg-ssr.ch/srgssr/reteuno/mp3/128	Talk, Sport
+Латвія	Dance Radio Station	https://myradio24.org/97045	Dance
+Латвія	Kurzemes Radio	http://31.170.16.6:8000/;?	Adult Contemporary
+Латвія	Radio Energy	http://radioenergy.lv:8000/;stream.mp3	Pop, Hits
+Латвія	Radio Star FM	https://live.advailo.com/audio/mp3/icecast.audio	Dance, Pop
+Латвія	Top Radio	https://topradio.live.advailo.com/topradio/mp3/icecast.audio	Dance, Pop
+Литва	Beveik Radijas	https://halo.streamerr.co/listen/beveikradijas/radio.mp3	Rock
+Литва	Easy FM	http://netradio.ziniur.lt/easyfm.mp3	Jazz
+Литва	Mano FM	http://stream.manofm.lt/listen?	Pop
+Литва	Radio Centras	https://stream2.rc.lt/rc128.mp3	Pop
+Литва	Relax FM	https://stream1.relaxfm.lt/relaxfm128.mp3	Chill
+Литва	ZIP FM	https://stream2.zipfm.lt/zipfm128.mp3	Pop
+Литва	Žinių Radijas	https://netradio.ziniur.lt/ziniur_64.mp3	News, Talk
+Люксембург	EldoRadio Luxembourg	http://sc-eldolive.newmedia.lu/;stream.nvs	Pop
+Люксембург	Free Radio Luxembourg	https://listen.radioking.com/radio/66160/stream/137599	90s
+Люксембург	Radio 100.7 FM	https://100komma7.stream39.radiohost.de/100komma7-100komma7_mp3-128?addradio&agend=true	News
+Люксембург	Radio ARA	http://213.135.227.181:8014/RadioPlayer.mp3	Alternative
+Люксембург	Radio Diddeléng	http://radiodudelange.ice.infomaniak.ch/radiodudelange-128.mp3	Variety
+Люксембург	Radio LRB	http://zeus.lrb.lu:8000/lrb.live	Adult Contemporary
+Люксембург	Radio Lux	https://lux.stream.laut.fm/lux?	Dance
+Люксембург	RTL Radio Lëtzebuerg	http://live.newmedia.lu/	Variety
+Нідерланди	100% NL	http://stream.100p.nl/100pctnl.mp3	Pop
+Нідерланди	NPO 3 FM	https://icecast.omroep.nl/3fm-bb-mp3	Pop
+Нідерланди	NPO FunX	https://icecast.omroep.nl/funx-bb-mp3	RnB, Hip-hop
+Нідерланди	NPO Klassiek	https://icecast.omroep.nl/radio4-bb-mp3	Classic
+Нідерланди	NPO Radio 1	https://icecast.omroep.nl/radio1-bb-mp3	Talk
+Нідерланди	Radio 10	https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3	Retro
+Нідерланди	Radio 538	https://29043.live.streamtheworld.com/RADIO538.mp3	Pop
+Нідерланди	Radio Crescendo	https://maggie.torontocast.com:8154/stream	Adult Contemporary
+Нідерланди	Radio NL	https://stream.radionl.fm/rnlhoogeveen	Dutch Schlager
+Нідерланди	Soul Radio	https://28983.live.streamtheworld.com/SOULRADIO_SC	Soul, Funk
+Німеччина й Швейцарія	80s80s	https://streams.80s80s.de/web/mp3-192	80s
+Німеччина й Швейцарія	90s90s	https://streams.90s90s.de/pop/mp3-192	90s
+Німеччина й Швейцарія	Antenne Bayern	https://s6-webradio.antenne.de/antenne	Pop
+Німеччина й Швейцарія	BigTimeFM	https://stream.bigtimefm.de/stream.mp3	Dance, Pop
+Німеччина й Швейцарія	BR24	https://dispatcher.rndfnk.com/br/br24/live/mp3/mid	News
+Німеччина й Швейцарія	Deutschlandfunk	https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3	Talk
+Німеччина й Швейцарія	Die Neue 107.7	http://dieneue1077.cast.addradio.de/dieneue1077/rock/high/stream.mp3	Pop, Rock
+Німеччина й Швейцарія	Hit Radio FFH - Rock	http://mp3.ffh.de/ffhchannels/hqrock.mp3	Rock
+Німеччина й Швейцарія	N-Joy	https://icecast.ndr.de/ndr/njoy/live/mp3/128/stream.mp3	Dance, Pop
+Німеччина й Швейцарія	Radio Bollerwagen	https://stream.ffn.de/radiobollerwagen/mp3-192	Variety
+Німеччина й Швейцарія	Radio FFN	https://stream.ffn.de/ffn/mp3-192/stream.mp3	News, Pop
+Німеччина й Швейцарія	Radio Paloma	https://stream.silvacast.com/RPLive/mp3-128/onlineradiobox_net/	Pop, Folk
+Німеччина й Швейцарія	Radio Pilatus	https://chmedia.streamabc.net/79-pilatus-mp3-192-4664468	Pop, Rock
+Німеччина й Швейцарія	Radio Swiss Jazz	http://livestreaming-node-2.srg-ssr.ch/srgssr/rsj/mp3/128	Blues, Jazz
+Німеччина й Швейцарія	RauteMusik.FM - Rock	http://rock-high.rautemusik.fm/Musik.Rock	Indie Rock
+Німеччина й Швейцарія	Schlagerparadies	http://server.rmnradio.de:30842/	German Schlager
+Німеччина й Швейцарія	SimLiveRadio	http://stream.laut.fm/simliveradio	Dance, Pop
+Німеччина й Швейцарія	simulator1	http://stream.laut.fm/simulator1	Dance, Pop
+Німеччина й Швейцарія	SRF 1	http://livestreaming-node-2.srg-ssr.ch/srgssr/regi_zh_sh/mp3/128	News, Talk
+Німеччина й Швейцарія	SRF 2	http://livestreaming-node-3.srg-ssr.ch/srgssr/srf2/mp3/128	Jazz, Talk
+Німеччина й Швейцарія	SRF 3	https://livestreaming-node-2.srg-ssr.ch/srgssr/srf3/mp3/128	Rock, Pop
+Німеччина й Швейцарія	SRF Musikwelle	http://livestreaming-node-3.srg-ssr.ch/srgssr/srfmw/mp3/128	Local
+Німеччина й Швейцарія	Sunshine Live	https://stream.sunshine-live.de/hq/mp3-192	Dance, Techno
+Німеччина й Швейцарія	SWR 3	https://dispatcher.rndfnk.com/swr/swr3/live/mp3/128/stream.mp3	News, Pop
+Німеччина й Швейцарія	TechLiveRadio	http://stream.laut.fm/techliveradio	Pop, Rock
+Німеччина й Швейцарія	TechnoBase.FM	https://listener1.mp3.tb-group.fm/tb.mp3	Dance
+Німеччина й Швейцарія	WDR 1LIVE	http://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3	Pop, Rock
+Норвегія	1FM	https://lyd.1fm.no/1fm_hq	Oldies
+Норвегія	Duen Radio	https://streams.radio.co/s07e510a23/listen	Pop and Folk
+Норвегія	ElverumsRadionen	https://lyd.radioene.no/elverum.mp3	Pop and Folk
+Норвегія	FM 8000	https://radio8000.radioca.st/radio8000	Pop and Folk
+Норвегія	FM101	http://ipradio.no:8000/FM101	Christian
+Норвегія	FnF.Fm	https://eu6.fastcast4u.com/proxy/arrahm00?mp=/1	Rock and Metal
+Норвегія	Gudbrandsdals Radioen	https://lyd.radioene.no/gdal.mp3	Rock and Metal
+Норвегія	Gylne Hits Radio	http://comet.shoutca.st:8692/;	Oldies
+Норвегія	HamarRadioen	https://lyd.radioene.no/hamar.mp3	Pop and Folk
+Норвегія	ICPRM Radio Norway	https://stream.zeno.fm/71be2x2429duv	Oldies
+Норвегія	Jæren Misjonsradio	http://radioip.no:443/jm	Christian
+Норвегія	Metal Express Radio	https://s39.myradiostream.com:11590/listen.mp3	Rock and Metal
+Норвегія	Misjonsradioen Agder	http://5195.cloudrad.io:8136/;	Christian
+Норвегія	Nordfjord Nærradio	https://lyd.nnr1987.no/nnr_hq	News and Talk
+Норвегія	Norsk Pop	https://live-bauerno.sharp-stream.com/norskpop_no_mp3	Pop and Folk
+Норвегія	NRK Alltid Nyheter	https://lyd.nrk.no/nrk_radio_alltid_nyheter_mp3_h	News
+Норвегія	NRK Jazz	https://lyd.nrk.no/nrk_radio_jazz_mp3_h	Jazz
+Норвегія	NRK Klassisk	http://lyd.nrk.no/nrk_radio_klassisk_mp3_h	Classical
+Норвегія	NRK mP3	http://lyd.nrk.no/nrk_radio_mp3_mp3_h	Hip Hop, Electro
+Норвегія	NRK P1 Finnmark	https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p1_dk2_mp3_h	News and Talk
+Норвегія	NRK P1 Hordaland	https://lyd.nrk.no/nrk_radio_p1_hordaland_mp3_h	Variety
+Норвегія	NRK P1 Nordland	https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p1_dk4_mp3_h	News and Talk
+Норвегія	NRK P1 Østlandssendingen	https://lyd.nrk.no/nrk_radio_p1_ostlandssendingen_mp3_h	Oldies
+Норвегія	NRK P13	https://cdn0-47115-liveicecast0.dna.contentdelivery.net/p3musikk_mp3_h	Rock and Metal
+Норвегія	NRK P2	https://lyd.nrk.no/nrk_radio_p2_mp3_h	Talk
+Норвегія	NRK Sami Radio	https://cdn0-47115-liveicecast0.dna.contentdelivery.net/sapmi_mp3_h	News and Talk
+Норвегія	P10 Country	https://p10.p4groupaudio.com/P10_MM	Country
+Норвегія	P11 Bandit	https://p11.p4groupaudio.com/P11_MH	Rock and Metal
+Норвегія	P5 Hits	https://p5.p4groupaudio.com/P05_MH?	News and Talk
+Норвегія	P5 Nonstop Hits	https://p5n.p4groupaudio.com/P05AMH	Oldies
+Норвегія	P6 Rock	https://p6.p4groupaudio.com/P06_MH	Rock and Metal
+Норвегія	P8 Pop	https://p8.p4groupaudio.com/P08_MH	Pop and Folk
+Норвегія	P9 Retro	https://p9.p4groupaudio.com/P09_MH	Oldies
+Норвегія	pTro	http://5186.cloudrad.io:8048/;	Christian
+Норвегія	Radio 102	https://stream.radio102.no/radio102_hq	News and Talk
+Норвегія	Radio 2 Bergen	https://stream.radio.co/s81da37707/listen	Various
+Норвегія	Radio Atlantic	https://audio.radioatlantic.no/atlantic_hq	Pop and Folk
+Норвегія	Radio Bardufoss	https://stream.radio3.no/radiobardufoss192	Pop and Folk
+Норвегія	Radio Bø	https://nettradio.radiobo.com/radiobo-high	Pop and Folk
+Норвегія	Radio Hallingdal	http://audio.visto.no/radiohallingdal	News and Talk
+Норвегія	Radio Kos	https://lyd.radiokos.no/kos_hq	Pop and Folk
+Норвегія	Radio L	https://stream.radio-l.no/rlihq	Rock and Metal
+Норвегія	Radio Lyngdal	https://live.radiolyngdal.com/rly_hq	News and Talk
+Норвегія	Radio Modum	http://media.radiomodum.no/radio_modum_mp3	Pop and Folk
+Норвегія	Radio Nano	http://s2.yesstreaming.net:7157/stream	Pop and Folk
+Норвегія	Radio Norge	https://live-bauerno.sharp-stream.com/radionorge_no_mp3	Pop and Folk
+Норвегія	Radio Northern Star	http://5866.cloudrad.io:8018/northernstar.mp3	Rock and Metal
+Норвегія	Radio Randsfjord	https://stream.radiorandsfjord.no/randsfjord_hq	News and Talk
+Норвегія	Radio Sandnes	https://audio.jaerradiogruppen.no/sandnes_hq	Pop and Folk
+Норвегія	Radio Toten	https://lyd.radioene.no/radiototen-mp3	Country
+Норвегія	Radio Tromso	https://stream.radio3.no/radiotromso	Pop and Folk
+Норвегія	RadioSignal	https://streamer.radio.co/sd0ae56707/listen	Pop and Folk
+Норвегія	Solør Radioen	https://lyd.radioene.no/solor.mp3	Pop and Folk
+Норвегія	Trysil Radionen	https://lyd.radioene.no/trysil.mp3	Pop and Folk
+Норвегія	ØsterdalsRadioen	https://lyd.radioene.no/osterdal.mp3	Pop and Folk
+Північна Македонія	City Radio	http://176.9.117.123:9998/live	Top 40
+Північна Македонія	Club FM MK	http://176.9.117.123:9996/;	Adult Contemporary
+Північна Македонія	Jazz FM	https://live.jazzfm.mk/listen/jazzfm/live	Jazz
+Північна Македонія	Kiss FM	https://s2.free-shoutcast.com/stream/18264	Dance
+Північна Македонія	Radio 105 Bombarder	https://radio105bombarder.com:21010/;stream.mp3	News, Talk
+Північна Македонія	Radio Fortuna	https://radiofortuna.ipradio.mk/;	Top 40
+Північна Македонія	Radio MOF	https://stream.radiojar.com/8e4wzvre1d0uv	Variety
+Північна Македонія	SkyRadio	http://s1.skyradio.com.mk:8002/;?1461419091351.mp3	Top 40
+Польща	ESKA Warszawa	https://ic1.smcdn.pl/2380-1.mp3	Pop
+Польща	MUZO.FM	http://n11a-eu.rcs.revma.com/1nnezw8qz7zuv	Rock, Pop
+Польща	Polskie Radio - 24	http://mp3.polskieradio.pl:8080/;	News
+Польща	Polskie Radio - Czwórka	http://mp3.polskieradio.pl:8906/;	Pop
+Польща	Polskie Radio - Dwójka	http://mp3.polskieradio.pl:8902/;	Classical
+Польща	Polskie Radio - Dzieciom	http://mp3.polskieradio.pl:8916/;	Children
+Польща	Polskie Radio - Katowice	http://stream4.nadaje.com:9212/radiokatowice	Local
+Польща	Polskie Radio - Kierowców	http://mp3.polskieradio.pl:8918/;	Easy listening
+Польща	Polskie Radio - Szczecin	http://stream4.nadaje.com:11986/prs	Local
+Польща	Polskie Radio PiK	http://stream.radiopik.pl:9004/	Adult Contemporary
+Польща	Radio 357	https://stream.rcs.revma.com/an1ugyygzk8uv	Various
+Польща	Radio Baobab	http://stream.radiobaobab.pl:8000/radiobaobab.mp3	Blues
+Польща	Radio Forever 80s	http://sirius.shoutca.st:8761/1	Retro
+Польща	Radio Freee	http://streaming.radio.lublin.pl:8000/radiofreee	Alternative
+Польща	Radio Kaszebe	http://stream3.nadaje.com:8048/;0872561763972044stream.nsv	Classical
+Польща	Radio KISS FM	http://radiostream.pl/tuba8-1.mp3	Top 40
+Польща	Radio MRS	http://play.radiomrs.com:7494/;stream.nsv	Electronic
+Польща	Radio Nowy Świat	http://stream.rcs.revma.com/ypqt40u0x1zuv	Variety
+Польща	Radio Orbit	http://s1.slotex.pl:7390/stream/1/	Alternative Rock
+Польща	Radio Parada	http://stream4.nadaje.com:15274/live	Local
+Польща	Radio PLUS	https://ic2.smcdn.pl/4100-1.mp3	Adult Contemporary
+Польща	Radio Zet Party	http://zt04.cdn.eurozet.pl/ZETPAR.mp3	Dance
+Польща	Radio Złote Przeboje	http://poznan5-6.radio.pionier.net.pl:8000/tuba9-1.mp3	Oldies
+Польща	RMF 10s	http://rs6-krk2.rmfstream.pl/rmf_2010	2010s
+Польща	RMF 2000	http://rs6-krk2.rmfstream.pl/rmf_2000	2000s
+Польща	RMF 50s	http://217.74.72.10:8000/rmf_50s	50s
+Польща	RMF 60s	http://217.74.72.10:8000/rmf_60s	60s
+Польща	RMF 70s	http://217.74.72.10:8000/rmf_70s	70s
+Польща	RMF 80s	http://217.74.72.10:8000/rmf_80s	80s
+Польща	RMF 90s	http://217.74.72.10:8000/rmf_90s	90s
+Польща	RMF Alternatywa	http://217.74.72.11:8000/rmf_alternatywa	Alternative Rock
+Польща	RMF Classic	http://217.74.72.10:8000/rmf_classic	Classical
+Польща	RMF FM	http://217.74.72.11:8000/rmf_fm	Pop
+Польща	RMF Hip Hop	http://rmfstream1.interia.pl:8000/rmf_hip_hop	Hip Hop
+Польща	RMF MAXXX	http://217.74.72.10:8000/rmf_maxxx	Electronic
+Польща	RMF24	http://217.74.72.11:8000/rmf_24	News
+Польща	Tok FM	http://wroclaw.radio.pionier.net.pl:8000/pl/tuba10-1.mp3	Spoken
+Польща	VOX FM	https://ic2.smcdn.pl/3990-1.mp3	Dance
+Португалія	Antena 1	http://radiocast.rtp.pt/antena180a.mp3	News
+Португалія	Antena 3	http://radiocast.rtp.pt/antena380a.mp3	Pop
+Португалія	Cidade FM	https://stream-icy.bauermedia.pt/cidade.mp3	Pop
+Португалія	M80 Radio	https://stream-icy.bauermedia.pt/m80.mp3	Oldies
+Португалія	Radio Orbital	http://centova.radios.pt:8401/stream/;	Dance
+Португалія	RFM	https://playerservices.streamtheworld.com/api/livestream-redirect/RFM_SC	Pop
+Португалія	Rádio Amália	http://centova.radios.pt:9496/stream?1444874431322.mp3/	Fado
+Португалія	Rádio Comercial	https://stream-icy.bauermedia.pt/comercial.mp3	Pop, Rock
+Португалія	Smooth FM	https://stream-icy.bauermedia.pt/smooth.mp3	Jazz
+Португалія	TSF Madeira	http://centova.radio.com.pt:9470/stream/;	News, Folk
+Румунія	Digi FM	http://edge76.rdsnet.ro:84/digifm/digifm.mp3	News, Talk, Top 40
+Румунія	Mega Hit Romania	https://live.radiomegahit.eu:8080/stream	Pop
+Румунія	Mix Music Radio Romania	http://asculta.mixmusicradio.ro:8890/	Electronic
+Румунія	Radio 7	http://80.86.106.32:8000/radio7.mp3	Rock
+Румунія	Radio Cartier	https://live.radiocartier.eu:8048/stream	Hip-hop
+Румунія	Radio Contact RO	http://radiocontact.ddns.net:1000/;	Top 40
+Румунія	Radio GaGa	https://a3.my-control-panel.com:6660/radio.mp3	Variety
+Румунія	Radio Impuls RO	https://live.radio-impuls.ro/stream	News, Talk, Top 40
+Румунія	Radio Terra	http://188.26.110.59:8000/terra.mp3	Retro
+Румунія	Radio Timisoara	http://89.238.227.6:8354/;	Variety
+Румунія	Sky Radio	https://rs15.stream24.net/radio-plassenburg.mp3	Adult Contemporary
+Румунія	Supersonic Radio	https://s5.radio.co/s08e5c5875/listen	Rock
+Сербія	Beograd 202	http://www.radiobeograd.rs/download/radio202/dnevnik/dnevnik202.mp3	Spoken
+Сербія	Click FM	http://xanadu.yunethosting.net:8000/stream	Rock
+Сербія	Elmag radio	https://radio.elmag.me/elmag.mp3	Folk, Talk
+Сербія	HIT FM	https://streaming.hitfm.rs/hit.mp3	Pop, Folk
+Сербія	Hit FM	https://streaming.tdiradio.com/hit.mp3	Pop, Talk
+Сербія	Radio 101 Belgrad	https://as1.radioserveri.com:8090/radio.mp3	Rock, Pop
+Сербія	Radio Club FM Kosove	https://cp1.sednastream.com/proxy/clubfmkosova?mp=/stream	Rock, Pop
+Сербія	Radio Dukagini	http://s6.voscast.com:8824/;stream.mp3/;	Rock, Pop
+Сербія	Radio Gang	https://mojaudio.stream/proxy/gongradio/stream	Rock, Pop
+Сербія	Radio Impuls	https://ubnt.xtraya.com/radioimpuls.mp3	Variety
+Сербія	Radio Jat	https://streaming.radiojat.rs/radiojat.mp3	Pop, News
+Сербія	Radio Karolina	https://streaming.karolina.rs/karolina.mp3	News, Talk
+Сербія	Radio Lola	https://streaming.tdiradio.com/radiololame.mp3	Folk
+Сербія	Radio Peja	http://ns5.albaservers.com:8020/;?1516996701669.mp3	Rock, Pop
+Сербія	Radio Prishtina	https://stream.radio.co/sbe73908d2/listen	Rock, Pop, Folk
+Сербія	Radio Ritam Srca	https://s4.radio.co/s0f65dad2d/listen	Folk
+Сербія	Radio WTF	https://live.wtfradio.rs/wtfradio.mp3	Dance, Electronic
+Сербія	Studio B	http://radio.studiob.rs:8004/	Pop
+Сербія	Sun Radio	https://stream.radiojar.com/4qawu2xta2zuv	Electronic, Chill-out
+Словаччина	80s 90s Party Mix Radio	https://stream.zeno.fm/b4wkbpdn6s8uv	80s ,90s
+Словаччина	Europa 2	https://stream.bauermedia.sk/europa2.mp3	Pop, Top 40
+Словаччина	Fun Radio	http://stream.funradio.sk:8000/fun128.mp3	Top 40
+Словаччина	Hit Radio	https://stream.laut.fm/hitradioslovakia	Pop
+Словаччина	Radio Béla	http://65.109.81.84:8855/live	Rock
+Словаччина	Radio Litera	https://icecast.stv.livebox.sk/litera_128.mp3	Talk, Culture
+Словаччина	Radio Melody	https://stream.bauermedia.sk/melody-hi.mp3	Adult Contemporary
+Словаччина	Radio Metropolitan	https://mpc2.mediacp.eu:8214/stream	Variety
+Словаччина	Radio Paráda	https://extra.mediacp.eu/stream/RadioParada,o.z.	Variety
+Словаччина	Radio ROCK	https://stream.bauermedia.sk/rock-hi.mp3	Rock
+Словаччина	Rádio Viva	http://stream.sepia.sk:8000/viva128.mp3	Pop
+Словаччина	SRo 2 Rádio Regina Banská Bystrica	http://live.slovakradio.sk:8000/Regina_BB_128.mp3	Spoken
+Словенія	Best FM	https://live.radio.si/BestFM	Folk, Pop, Dance
+Словенія	Hitradio Center	http://stream2.radiocenter.si:8000/;stream/1	Dance, Rock, R&B
+Словенія	Radio 1 SL	http://live3.infonetmedia.si/Radio1	Rock, Pop, News
+Словенія	Radio Aktual	https://live.radio.si/Aktual	Pop, News, Folk
+Словенія	Radio Antena	http://live1.radioantena.si/Antena	Dance, Rock, Pop
+Словенія	Radio Capris	https://stream.exit.si/live	Rock, Pop, News
+Словенія	Radio Maxi	https://live.radio.si/Maxi	Pop, News
+Словенія	Radio Nula	https://strm.radionula.com/lounge	Lounge
+Словенія	Radio Rock Classics	http://stream.rockradio.si:9042/;stream/1	Rock
+Словенія	Radio Rogla	http://193.105.67.24:8010/;stream.nsv	Rock, Pop, Oldies
+Словенія	Radio Salomon	https://live.radio.si/Salomon	Dance, Pop
+Словенія	Radio Sraka	http://193.105.67.24:8006/	Pop, News, Folk
+Словенія	Radio Veseljak	http://195.95.158.131/Veseljak	Folk
+Словенія	Veseljak	https://live.radio.si/Veseljak	Pop, News, Folk
+Угорщина	Base FM	https://icast.connectmedia.hu/5401/live.mp3/	Rap, Hip Hop
+Угорщина	Csukás Meserádió	https://mr-stream.connectmedia.hu/4611/mr10.mp3	Children
+Угорщина	Dankó Rádió	https://mr-stream.connectmedia.hu/4748/mr7.mp3	Folk
+Угорщина	Kossuth Rádió	https://icast.connectmedia.hu/4736/mr1.mp3	News
+Угорщина	Nemzetiségi adások	http://mr-stream.mediaconnect.hu/4744/mr4.mp3	Folk
+Угорщина	Petőfi Rádiót	https://mr-stream.connectmedia.hu/4738/mr2.mp3	Local
+Угорщина	Retro Rádió	https://icast.connectmedia.hu/5001/live.mp3	Retro
+Угорщина	Rocker Rádió	https://fast.citrus3.com:8796/stream	Rock
+Угорщина	Rádió 1	https://icast.connectmedia.hu/5201/live.mp3	Pop
+Угорщина	Rádió Bartók	https://icast.connectmedia.hu/4741/mr3.mp3	Classic
+Фінляндія	AMNews Radio	https://stream.zeno.fm/m2wnv2cnyrhvv	News and Talk
+Фінляндія	Finest FM	https://shoutcast.finestfm.fi/stream/1/:80/;stream	Pop and Folk
+Фінляндія	Hero Radio (finland)	https://a2.asurahosting.com:6790/finland.mp3	News and Talk
+Фінляндія	Kaaosradio Psy/Goatrance	http://stream.kaaosradio.fi:8000/stream2	Electronic
+Фінляндія	MOI Web Radio	https://everestcast.streams.ovh/MOIWebRadio	Rock and Metal
+Фінляндія	Radio Hear	http://hear.fi:8000/hear.mp3	Adult Contemporary
+Фінляндія	Radio Helsinki	https://stream.radiohelsinki.fi/;	Oldies
+Фінляндія	Radio Patmos	https://s3.yesstreaming.net:7011/radio	Christian
+Фінляндія	Radio Sun	https://st.downtime.fi/sun.mp3	News and Talk
+Фінляндія	Radioverkko	http://kuuntele.radioverkko.fi:8000/live	Pop and Folk
+Фінляндія	ReggaeNord	https://a10.asurahosting.com:7700/radio.mp3	Reggae
+Фінляндія	RQL	https://a8.asurahosting.com:8140/radio.mp3	Rock and Metal
+Франція	Allzic Africa	https://allzic49.ice.infomaniak.ch/allzic51.mp3	African
+Франція	Best Radio 1	https://hits1-audiomediaradio.radioca.st/hits1	Top 40
+Франція	France Culture	https://icecast.radiofrance.fr/franceculture-midfi.mp3	Talk, News
+Франція	Hit West 2010-2020	https://stream.rcs.revma.com/xcpatvgkwk3vv	2010s
+Франція	IAradio Disco Funk	https://iaradiodisco.ice.infomaniak.ch/iaradiodisco-128.mp3	Disco
+Франція	Océane 100% français	https://streaming-ice.audiomeans.fr/hitwest/feed-radio1-mp3-128	French
+Франція	Oui FM	http://icepe11.infomaniak.ch/ouifm-high.mp3	Rock
+Франція	Replay News Français	https://replaynews.ice.infomaniak.ch/replaynews-192.mp3	Talk, News
+Франція	RTS Couleur 3	http://livestreaming-node-3.srg-ssr.ch/srgssr/couleur3/mp3/128	Pop, HipHop
+Франція	RTS Option Musique	http://livestreaming-node-4.srg-ssr.ch/srgssr/option-musique/mp3/128	Local
+Франція	RTS Première	http://livestreaming-node-1.srg-ssr.ch/srgssr/la-1ere/mp3/128	Talk, Culture
+Франція	Skyrock	http://icecast.skyrock.net/s/natio_mp3_128k	Rock
+Франція	Soov Radio	https://listen.radioking.com/radio/696383/stream/761276	Electronic
+Франція	Top Music - Strasbourg	http://str0.creacast.com/topmusic1	Pop
+Хорватія	Club Music Radio - Tambura	http://cmr-hosting.com:8070/;	Folk
+Хорватія	Radio bravo!	https://relay1.social3.hr/radio/8310/radio.mp3	Pop, News
+Хорватія	Radio Kaštela	https://streams.radio.co/s1b59a32d7/listen	Hits
+Хорватія	Radio Nova Gradiska	http://comet.shoutca.st:8050/stream	Pop, Talk
+Хорватія	Radio Techno Yagreb	https://mercury.reliastream.com/proxy/radiotec?mp=/stream	Electronic
+Хорватія	San Radio	https://s1.skeletor.rs/san	News, Talk, Culture
+Хорватія	Super Radio	https://mcp1.mydataknox.com:8010/stream	Pop, Folk, News
+Хорватія	Tamburaški Radio	https://listen.radioking.com/radio/552965/stream/612287	Pop
+Хорватія	Tranzistor	https://ec2s.crolive.com.hr/tranzistor	Rock
+Чехія	Country Radio	http://icecast2.play.cz:8000/country64.mp3	Country
+Чехія	DAT Radio	https://stream.zeno.fm/324n33e5wp8uv	Pop, dance
+Чехія	Fajn Radio	http://ice.abradio.cz/fajn128.mp3	Top 40
+Чехія	Hip Hop Vibes Radio	https://ice4.abradio.cz/hiphopvibes128.mp3	Hip-hop
+Чехія	Hit Rádio City Devadesátka	https://ice.abradio.cz/city90128.mp3	90s
+Чехія	Hitrádio - Faktor	http://ice.abradio.cz/faktor128.mp3	Pop
+Чехія	Kiss Jižní Čechy	http://icecast8.play.cz/kisspublikum128.mp3	Top 40
+Чехія	Radio Pohoda	https://stream.zeno.fm/zoawkauvg3stv	Adult Contemporary
+Чехія	Radio Praha	https://rozhlas.stream/radio_dab_praha.mp3	Adult Contemporary
+Чехія	Rock Rádio	https://ice4.radia.cz/legends_of_rock_128.mp3	Rock
+Чехія	Rádio Beat	http://icecast5.play.cz/radiobeat128.mp3	Classic Rock
+Чехія	Rádio Jazzinec	https://ice3.abradio.cz/jazzinec128.mp3	Jazz
+Чехія	ČRo 1 Radiožurnál	http://icecast8.play.cz/cro1-128.mp3	News, Talk
+Чорногорія	Radio D	https://radiod.radioca.st/xstream	Pop
+Чорногорія	Radio Mag Caffe	https://radio.elmag.me/cafe.mp3	Pop, talk
+Чорногорія	Radio Podgorica	https://s13.ssl-stream.com/proxy/podgoricaradio?mp=/stream	Variety
+Чорногорія	Radio Tivat	https://radio.dukahosting.com/8008/stream	Variety
+Чорногорія	Turbo Radio	https://montestream.xyz:8010/radio.mp3	Pop
+Швеція	Bandit Rock	https://fm02-ice.stream.khz.se/fm02_mp3?platform=web	Rock and Metal
+Швеція	Country Rocks! Radio	http://stream.dbmedia.se/crrMP3	Rock and Metal
+Швеція	Dansbandskanalen	https://stream.dbmedia.se/dbkMP3	Dance and Electronic
+Швеція	DistFM	https://ams1.reliastream.com/proxy/distfmsam192?mp=/stream	Rock and Metal
+Швеція	Fun Radio 95.3	http://stream.funradio.se:81/live192	Dance and Electronic
+Швеція	Gamla Favoriter	https://wr09-ice.stream.khz.se/wr09_mp3?platform=web	Oldies
+Швеція	Guldkanalen	https://stream.dbmedia.se/gkMP3	Rock and Metal
+Швеція	Julkanalen	https://fm10-ice.stream.khz.se/fm10_mp3	Hip-Hop and Rap
+Швеція	KanonFM 98.6	http://kanonnens.ddns.net:8000/listen	Oldies
+Швеція	Lugna Favoriter	https://fm03-ice.stream.khz.se/fm03_mp3?platform=web	Rock and Metal
+Швеція	Mittradion	http://stream.ueteknik.se:8000/Mittradion/;	Dance and Electronic
+Швеція	Mix Megapol	https://live-bauerse-fm.sharp-stream.com/mixmegapol_instream_se_mp3	Pop and Folk
+Швеція	MusikMixense	https://mars.streamerr.co/8074/mixmusicradiosweden	Dance and Electronic
+Швеція	Oldies FM	https://stream3.themediasite.co.uk:8030/stream	Oldies
+Швеція	Pirate Rock	https://stream.piraterock.se:8101/webradio	Rock
+Швеція	Polarlicht	https://polarlicht.stream.laut.fm/polarlicht	Rock and Metal
+Швеція	Power Hit Radio	https://fm04-ice.stream.khz.se/fm04_mp3?platform=web	Hip-Hop and Rap
+Швеція	Puls FM Borås	http://stream.pulsfm.se:8908/stream/1/	Pop and Folk
+Швеція	PWR Street	https://wr07-ice.stream.khz.se/wr07_mp3?platform=web	Hip-Hop and Rap
+Швеція	Radio Ayeneh	http://83.250.49.43/;&type=mp3	News and Talk
+Швеція	Radio Båstad	https://audio-edge-cmc51.fra.h.radiomast.io/0cf89221-143e-4e91-8c1a-3668a99404ac?referer=onlineradiobox	Pop and Folk
+Швеція	Radio Falköping	http://lyssna.fnf.nu:8080/fnf.mp3	Rock and Metal
+Швеція	Radio Gagnef	https://sstream.ueteknik.se/listen/radiogagnef/radio.mp3	News and Talk
+Швеція	Radio Gbg NARODNA	https://stream.radiogbg.se:8050/relay2	News and Talk
+Швеція	Radio Gbg SEVDAH	https://stream.radiogbg.se:8050/relay4	News and Talk
+Швеція	Radio Gällivare	https://stream.radiogellivare.se/listen/977mhz/radio.mp3	News and Talk
+Швеція	Radio Haninge Direkt	http://213.115.49.175:1157/;	Pop and Folk
+Швеція	Radio MNF	https://radio.fnf.nu/gnf102.mp3	News and Talk
+Швеція	Radio Nacka	http://radiostreamtwo.mine.nu:9990/;	News and Talk
+Швеція	Radio Nybro	http://deb.patrikmalmgrenrask.se:8020/;	Rock and Metal
+Швеція	Radio Pontos Stockholm	http://pontosstockholm.com:8000/live	Pop and Folk
+Швеція	Radio Rainbow	https://wr20-ice.stream.khz.se/wr20_mp3?platform=web	Pop and Folk
+Швеція	Radio Siljan	http://stream.ueteknik.se:8000/live	News and Talk
+Швеція	Radio Treby	https://streaming.943.se/treby878	Rock and Metal
+Швеція	Radio Trollhättan	http://lyssna.fnf.nu:8080/radiotrollhattan.mp3	Rock and Metal
+Швеція	Radio Vara	http://lyssna.fnf.nu:8080/radiovara.mp3	Rock and Metal
+Швеція	Radio Viking	https://n26a-eu.rcs.revma.com/qp6w2wzrruhvv	Oldies
+Швеція	Radio-Schweden	https://radio-schweden.stream.laut.fm/radio-schweden	Rock and Metal
+Швеція	Radiosol	http://live.radiosol.se:8000/;stream.mp3	Rock and Metal
+Швеція	RIX FM	https://fm01-ice.stream.khz.se/fm01_mp3?platform=web	Pop and Folk
+Швеція	Rockklassiker	https://edge-bauersefm-06-gos2.sharp-stream.com/rockklassiker_instream_se_mp3	Rock and Metal
+Швеція	Soundic Radio	https://soundicradio.radioca.st/stream	Dance and Electronic
+Швеція	SR P3 Din Gata	https://edge1.sr.se/p3-mp3-96	Hip-Hop and Rap
+Швеція	Svenska Favoriter	https://wr13-ice.stream.khz.se/wr13_mp3?platform=web	Rock and Metal
+Швеція	Sveriges Kristna Radio	https://s2.radio.co/sfbf5f5b85/listen	News and Talk
+Швеція	Tyresöradion	https://s5.radio.co/s8ace52d32/listen	Pop and Folk
+@Ще станції
+Українські	Радіо Relax	http://online.radiorelax.ua/RadioRelax
+Українські	Мелодія FM	http://online.melodiafm.ua/MelodiaFM
 SomaFM	Groove Salad (спокійне)	https://ice1.somafm.com/groovesalad-128-mp3
 SomaFM	Underground 80s	https://ice1.somafm.com/u80s-128-mp3
 SomaFM	Drone Zone (ембієнт)	https://ice1.somafm.com/dronezone-128-mp3
