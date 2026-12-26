@@ -1,0 +1,37 @@
+# група <Tab> назва <Tab> адреса потоку
+Українські	Хіт FM	http://online.hitfm.ua/HitFM
+Українські	Хіт FM: найкраще	http://online.hitfm.ua/HitFM_Best
+Українські	Хіт FM: топ	http://online.hitfm.ua/HitFM_Top
+Українські	Хіт FM: українське	http://online.hitfm.ua/HitFM_Ukr
+Українські	Радіо ROKS	http://online.radioroks.ua/RadioROKS
+Українські	Радіо ROKS: Hard'n'Heavy	http://online.radioroks.ua/RadioROKS_HardnHeavy
+Українські	Kiss FM	http://online.kissfm.ua/KissFM
+Українські	Радіо Relax	http://online.radiorelax.ua/RadioRelax
+Українські	Мелодія FM	http://online.melodiafm.ua/MelodiaFM
+Українські	Люкс FM	http://icecastlv.luxnet.ua/lux_mp3
+Українські	Наше радіо	http://online.nasheradio.ua/NasheRadio
+Українські	NRJ	http://cast.mediaonline.net.ua/nrj320
+Українські	Авторадіо	http://cast.mediaonline.net.ua/avtoradio320
+Українські	Ритмотека	http://live.radioec.com.ua:8000/ritmoteka
+1.FM	Dance	http://prmstrm.1.fm:8000/dance
+1.FM	Circuit Pride	http://prmstrm.1.fm:8000/circuitpride
+1.FM	Chillout Lounge	http://prmstrm.1.fm:8000/chilloutlounge
+1.FM	Cafe Radio	http://prmstrm.1.fm:8000/caferadio
+1.FM	Electronica	http://prmstrm.1.fm:8000/electronica
+1.FM	X (рок)	http://prmstrm.1.fm:8000/x
+1.FM	Latino	http://prmstrm.1.fm:8000/latino
+1.FM	Top 40	http://prmstrm.1.fm:8000/top40
+1.FM	Trance	http://prmstrm.1.fm:8000/trance
+1.FM	Kids FM	http://strm112.1.fm/kidsfm_mobile_mp3?aw_0_req.gdpr=true
+1.FM	Jamz	http://strm112.1.fm/jamz_mobile_mp3?aw_0_req.gdpr=true
+1.FM	Top 40 Ballads	http://strm112.1.fm/top40ballads_mobile_mp3?aw_0_req.gdpr=true
+1.FM	Club	http://strm112.1.fm/club_mobile_mp3?aw_0_req.gdpr=true
+SomaFM	Groove Salad (спокійне)	https://ice1.somafm.com/groovesalad-128-mp3
+SomaFM	Underground 80s	https://ice1.somafm.com/u80s-128-mp3
+SomaFM	Drone Zone (ембієнт)	https://ice1.somafm.com/dronezone-128-mp3
+SomaFM	DEF CON Radio	https://ice1.somafm.com/defcon-128-mp3
+SomaFM	Space Station Soma	https://ice1.somafm.com/spacestation-128-mp3
+SomaFM	Secret Agent	https://ice1.somafm.com/secretagent-128-mp3
+SomaFM	Beat Blender	https://ice1.somafm.com/beatblender-128-mp3
+SomaFM	Lush	https://ice1.somafm.com/lush-128-mp3
+SomaFM	Indie Pop Rocks	https://ice1.somafm.com/indiepop-128-mp3
