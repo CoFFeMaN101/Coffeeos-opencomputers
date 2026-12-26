@@ -3,11 +3,12 @@ local v, theme = C.v, C.theme
 
 -- the eyes of a drone; flying itself is done by the mod
 return {name = "Дрон", color = 0x5B6B86, new = function()
-  local w = {w = 720, h = 580, least = {700, 560}, every = 2, page = 1}
-  local FAR = {250, 500, 1000, 2000, 5000}
+  local w = {w = 720, h = 640, least = {700, 610}, every = 2, page = 1}
+  local FAR = {250, 500, 1000, 2000, 5000} -- the last one: as far as the antenna reaches
   local was = {}
   -- key, name, what it can be, how it is written
   local SET = {
+    {"far", "Дальність зв'язку", FAR, function(n) return n == 5000 and "Макс" or n .. " м" end, 5000},
     {"sens", "Мишка", {0.4, 0.7, 1, 1.5, 2.2}, function(n) return string.format("%d%%", (n * 100 + 0.5) // 1) end, 1},
     {"power", "Мотори", {0.6, 0.8, 1, 1.3, 1.6}, function(n) return string.format("%d%%", (n * 100 + 0.5) // 1) end, 1},
     {"tilt", "Кут камери в акро", {0, 10, 20, 30, 45}, function(n) return n .. "°" end, 20},
@@ -35,9 +36,18 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
   end
 
   local function list(x, y, width, height, l)
-    local far = get("far", 1000)
-    row(x + 18, y, "Дальність зв'язку", FAR, far, function(n) return n .. " м" end, function(n) set("far", n) end)
-    local ry = y + 68
+    local far = get("far", 5000)
+    local ry = y
+    local n, reach = C.monitor("getAntenna")
+    reach = tonumber(reach) or 5000
+    v.text(x + 18, ry, string.format("Зв'язок на %d м. ", math.min(far, reach)) .. (n == 0 and "Антена на даху збільшить його до 5000" or n == 6 and "Антена на повну висоту" or string.format("Антена %d з 6 блоків: вища дістане далі", n or 0)), theme.dim, 14)
+    ry = ry + 26
+    -- on its way or left somewhere, near or far: back into the hands
+    local function take(d)
+      local ok, no
+      if d.lost then ok, no = C.monitor("catchDrone", C.user() or "", d.lost, far, C.settings.drone or "") else ok, no = C.monitor("fly", C.user() or "", d.id, far, C.settings.drone or "") end
+      if not ok then C.notify("Не вийшло", no or "Потрібен новіший мод Coffee PC", "drone") end
+    end
     if not l then C.middle(x, ry + 60, width, 30, "Потрібен новіший мод Coffee PC", theme.dim, 17) return end
     if #l == 0 then
       C.icon("drone", x + width / 2 - 36, ry + 16, 72)
@@ -52,9 +62,10 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
       C.icon("drone", x + 28, ry + 11, 36)
       v.text(x + 76, ry + 9, C.fit(d.name, width - 330, 16, "bold"), theme.text, 16, "bold")
       local pc = part * 100 // 1
-      local way = d.state == 1 and "Повертається додому, лишилось " .. (d.left or 0) // 1 .. " м, ще " .. C.long(d.time or 0)
+      local way = d.state == 1 and string.format("Повертається додому, лишилось %d м, ще ", (d.left or 0) // 1) .. C.long(d.time or 0)
       if way then
-        v.text(x + 76, ry + 32, C.fit(way .. string.format(", заряд %d%%", pc), width - 110, 14), theme.accent2, 14)
+        v.text(x + 76, ry + 32, C.fit(way .. string.format(", заряд %d%%", pc), width - 250, 14), theme.accent2, 14)
+        C.press(w, x + width - 158, ry + 11, 126, 36, "Керувати", function() take(d) end)
       elseif d.lost then
         v.text(x + 76, ry + 32, C.fit(string.format(d.state == 2 and "Чекає в повітрі на %d %d %d" or "Лежить на %d %d %d", d.x, d.y, d.z) .. (d.far and string.format(", %d м звідси", d.far // 1) or ", інший вимір") .. (pc < 2 and ", розряджений" or string.format(", заряд %d%%", pc)), width - 90 - 306, 14), theme.accent2, 14)
         C.press(w, x + width - 316, ry + 11, 92, 36, "Додому", function()
@@ -66,7 +77,8 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
           local ok = d.far and C.monitor("showPlace", C.user() or "", d.x, d.y, d.z, 30)
           C.notify(ok and "Підсвічую на 30 с" or "Він в іншому вимірі", string.format("%d %d %d", d.x, d.y, d.z), "drone")
         end, theme.field, theme.text)
-        C.press(w, x + width - 118, ry + 11, 90, 36, "Забути", function() C.monitor("forgetDrone", d.lost) C.draw(w) end, theme.field, theme.text)
+        if d.state == 2 then C.press(w, x + width - 118, ry + 11, 90, 36, "Керувати", function() take(d) end)
+        else C.press(w, x + width - 118, ry + 11, 90, 36, "Забути", function() C.monitor("forgetDrone", d.lost) C.draw(w) end, theme.field, theme.text) end
       else
         -- how fast it fills up
         local o = was[d.id]
@@ -91,6 +103,12 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
 
   local function options(x, y, width)
     for i, s in ipairs(SET) do row(x + 18, y + (i - 1) * 60, s[2], s[3], get(s[1], s[5]), s[4], function(n) set(s[1], n) end) end
+    local n, reach = C.monitor("getAntenna")
+    if tonumber(reach) then
+      v.text(x + 170, y + 1, string.format(n == 0 and "без антени до %d м" or "антена %d бл., до %d м", table.unpack(n == 0 and {reach} or {n, reach})), theme.accent2, 13)
+      -- what the antenna doesn't reach
+      for k, m in ipairs(FAR) do if m > reach and m < 5000 then v.fill(x + 18 + (k - 1) * 84, y + 23, 78, 30, theme.window, 0.65) end end
+    end
     local by = y + #SET * 60 + 6
     for i, o in ipairs {{"auto", "Сам повертається, коли заряду лише на дорогу назад", 1}, {"acro", "Злітати одразу в акро", 0}, {"map", "Карта в кутку (M розгортає її)", 1}} do
       local on = get(o[1], o[3]) ~= 0

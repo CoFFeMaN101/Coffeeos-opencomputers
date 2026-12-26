@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.40"
+local VERSION = "2.50"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -242,7 +242,7 @@ local function wallpaper()
   v.clip(0, 0, W, H)
   anyPicture(0, 0, W, H, settings.wallpaper)
   v.clip()
-  local n = "CoffeeOS " .. VERSION
+  local n = "CoffeeOS " .. VERSION:gsub("(%d)0$", "%1")
   v.text(W - 20 - v.textWidth(n, 15), H - BAR - 30, n, 0xFFFFFF, 15, "regular", 0.55)
   drawDesk()
 end
@@ -491,6 +491,7 @@ function itemMenu(it, x, y)
     local on = pinned(it.key)
     add(on and "Відкріпити від панелі" or "Закріпити на панелі", function() pin(it.key, not on) end)
   elseif it.kind == "file" then
+    if coffee.canPrint(it.key) then add("Друкувати", function() coffee.printFile(it.key) end) end
     add("Показати у «Файлах»", function() open("files", it.key:match("^(.*)/[^/]*$") or "") end)
     add("Прибрати зі столу", function() forget(it) changed() end)
   end
@@ -1495,7 +1496,34 @@ coffee = {
   monitor = monitor, devices = devices, production = production, short = short, long = long, fit = fit, photo = photo, anyPicture = anyPicture, drawing = drawing,
   bar = function() drawBar() end, todo = todo, widgets = function() drawWidgets(true) end, reframe = function(w) if w.layer then redraw(w) end end,
   passed = passed, seen = function() unread = 0 end,
-  openFile = function(p, d) openFile(p, d) end, lock = function() lock() end,
+  openFile = function(p, d) openFile(p, d) end,
+  -- a picture or a text of the main disk goes on a sheet in the editor, ready to be printed
+  canPrint = function(p) return v.print and (p:find("%.paint$") or p:find("%.jpe?g$") or p:find("%.page$") or p:find("%.txt$") or p:find("%.md$") or p:find("%.log$") or p:find("%.lua$") or p:find("%.cfg$")) and true or nil end,
+  printFile = function(p) if p:find("%.paint$") or p:find("%.jpe?g$") then coffee.printPhoto(p) else open("printer", {path = p, print = true}) end end,
+  layOut = function(p) open("printer", {path = p, print = true}) end,
+  -- nothing but the picture, without edges; the sheet gets its shape
+  printPhoto = function(p)
+    local a = component.list("hdprinter", true)()
+    if not a then message("Принтера не видно", "Постав блок «Принтер» поруч з комп'ютером, під'єднай кабелем або бездротовим мостом") return end
+    local d = fs.read(fs.home(), p)
+    if not d then message("Не друкується", "Файл не відкрився") return end
+    local pw, ph = 832, 450
+    if p:find("%.jpe?g$") then pw, ph = jpegSize(d)
+    else for x, y, x2, y2 in d:gmatch("(-?%d+) (-?%d+) (-?%d+) (-?%d+) %d+ %d+ %d") do pw, ph = math.max(pw, tonumber(x), tonumber(x2)), math.max(ph, tonumber(y), tonumber(y2)) end end
+    if not pw or pw < 1 or ph < 1 then message("Не друкується", "Це не картинка JPEG") return end
+    local k = 1000 / math.max(pw, ph)
+    local w, h = math.max(100, math.floor(pw * k)), math.max(100, math.floor(ph * k))
+    coffee.ask {title = "Друкувати картинку", text = "Без полів і тексту. Скільки копій?", input = "1", ok = "Друкувати", done = function(t)
+      local n = math.max(1, math.min(32, math.floor(tonumber(t) or 1)))
+      local l = v.newLayer(0, 0, w, h)
+      v.showLayer(l, false)
+      v.setLayer(l)
+      anyPicture(0, 0, w, h, p)
+      local ok, why = v.print(l, a, (p:match("([^/]*)%.[^.]*$") or "Картинка"), n, 1, 1, w, h)
+      v.freeLayer(l)
+      if ok then notify("Принтер", n == 1 and "Друкую картинку" or "Друкую копій: " .. n, "printer") else message("Не друкується", why or "?") end
+    end}
+  end, lock = function() lock() end,
   setPassword = function(t)
     if t then
       local salt = ""
@@ -1877,7 +1905,19 @@ local function edge(x, y)
   end
 end
 
+-- a program that turns with the mouse has it to itself, without the edges of the screen
+local mouseAt
+local function catching()
+  local w = not locked and not popup and focus and not focus.min and focus.layer and focus.catches and focus:catches() and focus or nil
+  if w == mouseAt and w or not w and mouseAt == false then return end
+  local ok, got = pcall(invoke, v.getMonitor(), "catchMouse", w and user or nil)
+  mouseAt = ok and got and w or false
+end
+function on.hd_turn(_, x, y) if mouseAt and mouseAt == focus and focus.turned then focus:turned(x / 1000, y / 1000) end end
+function on.hd_open() mouseAt = nil end
+
 function on.hd_down(_, x, y, b)
+  if mouseAt and mouseAt == focus then focus:down(0, 0, b) return end
   if full and not popup then
     local lx, ly = inFull(x, y)
     local w = full.w
@@ -2051,6 +2091,7 @@ function on.hd_move(_, x, y, b, trail)
 end
 
 function on.hd_up(_, x, y, b)
+  if mouseAt and mouseAt == focus then if focus.up then focus:up(0, 0, b) end return end
   x, y = inFull(x, y)
   if grab then letGo(x, y) return end
   if band then band = nil preview() return end
@@ -2066,6 +2107,7 @@ function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)
 function on.hd_scroll(_, x, y, d) x, y = inFull(x, y) local w = full and full.w or under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
 function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
 function on.hd_close()
+  mouseAt = nil
   on.hd_up(nil, 0, 0, 0)
   for _, w in ipairs(windows) do if w.release then w:release() end end
 end
@@ -2183,7 +2225,7 @@ do
 
   local function fetch(path, some)
     local card = up.card() or stop("Немає інтернет-карти")
-    local r, why = invoke(card, "request", (fs.read(up.disk(), "coffee/source.txt") or BASE):gsub("%s+$", "") .. path)
+    local r, why = invoke(card, "request", (up.disk() and fs.read(up.disk(), "coffee/source.txt") or BASE):gsub("%s+$", "") .. path)
     if not r then stop("Немає зв'язку: " .. tostring(why)) end
     local till = computer.uptime() + 20
     while true do
@@ -2208,6 +2250,9 @@ do
     pcall(r.close)
     return table.concat(t)
   end
+
+  -- a text next to the updates, such as the list of radio stations; done(text), or bad(why)
+  function coffee.online(path, done, bad) job(function() done(fetch(path)) end, bad) end
 
   local crcs
   local function crc(s)
@@ -2381,7 +2426,7 @@ pcall(function()
 end)
 
 -- only these end with the name of the player who did it
-local byPlayer = {hd_down = true, hd_up = true, hd_move = true, hd_scroll = true, hd_key = true, hd_keyup = true, hd_char = true, hd_paste = true, hd_open = true, hd_close = true}
+local byPlayer = {hd_turn = true, hd_down = true, hd_up = true, hd_move = true, hd_scroll = true, hd_key = true, hd_keyup = true, hd_char = true, hd_paste = true, hd_open = true, hd_close = true}
 local nextTick, low, shownLock, soundAt = 0, false, nil, 0
 while running do
   -- programs with a clock of their own (games) want to be woken sooner
@@ -2404,6 +2449,7 @@ while running do
       if lockKeys[e[1]] then try(nil, lockKeys[e[1]], table.unpack(e, 3, e.n)) end
     elseif e[1] and on[e[1]] then try(focus, on[e[1]], table.unpack(e, 2, e.n)) end
     coffee.work()
+    try(focus, catching)
     now = computer.uptime()
     for _, w in ipairs({table.unpack(windows)}) do
       -- a game waits while its player is busy with another window
@@ -2412,9 +2458,11 @@ while running do
       if w.tick and not away and not w.min and now >= (w.next or 0) then w.next = now + w.every try(w, w.tick, w) end
     end
     if not locked and settings.seen ~= VERSION and now > waitTill + 2 then
+      -- a system that has never been used says hello, a renewed one tells what is new
+      local fresh = not settings.seen and settings.apps == ""
       settings.seen = VERSION
       saveSettings()
-      try(nil, open, "news")
+      try(nil, open, "news", fresh and "hello" or nil)
     end
     if sounds[1] and now >= soundAt then local s = table.remove(sounds, 1) soundAt = now + s[2] beep(s[1], s[2]) end
     if now >= nextTick then

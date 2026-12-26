@@ -50,7 +50,14 @@ return {name = "Піаніно", color = 0x2B2B33, new = function()
     end, self.rec and theme.red or theme.accent, 0xFFFFFF)
     if #song > 0 and not self.rec then C.press(self, x + 156, y + 14, 130, 36, self.play and "Стоп" or "Програти", function() self.play = not self.play and {1, computer.uptime() - song[1][1] + 0.3} or nil C.draw(self) end, theme.title, theme.text) end
     v.text(x + 304, y + 24, self.rec and "Записую, грай…" or #song > 0 and "Нот у записі: " .. #song or "Грай мишкою або клавішами", theme.dim, 15)
-    for i, t in ipairs {{"Нижче", -1}, {"Вище", 1}} do C.press(self, x + width - 220 + (i - 1) * 104, y + 14, 98, 36, t[1], function() self.oct = math.max(-2, math.min(2, self.oct + t[2])) C.draw(self) end, theme.title, theme.text) end
+    -- between the two buttons: which octave it is now, and no further than the last one
+    for i, t in ipairs {{"Нижче", -1}, {"Вище", 1}} do
+      local can = math.abs(self.oct + t[2]) <= 2
+      C.press(self, x + width - (i == 1 and 322 or 116), y + 14, 98, 36, t[1], function() if can then self.oct = self.oct + t[2] C.draw(self) end end, theme.title, can and theme.text or theme.line)
+    end
+    local mx = x + width - 170
+    C.middle(mx - 52, y + 11, 104, 20, self.oct == 0 and "Звичайна" or string.format("%s%d окт.", self.oct > 0 and "+" or "−", math.abs(self.oct)), self.oct == 0 and theme.dim or theme.accent, 13, "bold")
+    for i = -2, 2 do v.circle(mx + i * 17, y + 41, i == self.oct and 6 or 4, i == self.oct and theme.accent or theme.title) end
     draw(self.lit)
     for i, k in ipairs(WHITE) do C.hit(self, self.ox + (i - 1) * KW, self.oy, KW, WH, function() play(k) end) end
     for i, k in pairs(BLACK) do C.hit(self, self.ox + i * KW - 17, self.oy, 34, BH, function() play(k) end) end

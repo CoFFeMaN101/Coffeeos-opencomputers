@@ -173,7 +173,8 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
   end
   local function side(s) save() local a, b = range() for n = a and a[1] or at[1], b and b[1] or at[1] do D.p[n].side = s end touch() end
   local function picture(o) save() wipe() put(PIC, o) chosen = {at[1], at[2]} C.draw(w) end
-  local function insert(name)
+  local function insert(name, most)
+    most = most or 420
     local d = fs.read(fs.home(), name)
     if not d then return end
     local a, b = 832, 450
@@ -185,7 +186,7 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
         i = i + 2 + d:byte(i + 2) * 256 + d:byte(i + 3)
       end
     end
-    local k = min(420 / a, 420 / b)
+    local k = min(most / a, (most == 420 and 420 or 860) / b)
     picture {pic = name, w = a * k // 1, h = b * k // 1}
   end
 
@@ -247,7 +248,30 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
     return true
   end
   local function open(path) local s = fs.read(fs.home(), path) if s and decode(s) then D.name = path:match("([^/]*)%.page$") or "" C.title(w, D.name .. " — Редактор") else C.message("Не відкрилось", "Це не документ цієї програми") end C.draw(w) end
-  function w:receive(a) if type(a) == "table" and a.path then open(a.path) end end
+  -- a file on a sheet of its own
+  local function lay(path)
+    template(TEMPLATES[1])
+    D.name = path:match("([^/]*)%.[^.]*$") or path
+    if path:find("%.paint$") or path:find("%.jpe?g$") then
+      D.p[1].side = "c"
+      insert(path, W - 2 * EDGE)
+    else
+      local s = fs.read(fs.home(), path) or ""
+      for i, ch in ipairs(letters((s:gsub("\r", ""):gsub("\t", "    ")))) do
+        if i > 20000 then C.notify("Редактор", "Файл довгий, узято лише початок", "printer") break end
+        if ch == "\n" then split() elseif ch:byte() >= 32 then put(ch, w.now) end
+      end
+      at, w.top = {1, 0}, 0
+    end
+    chosen, mark, past, changed, dirty = nil, nil, {}, false, true
+    C.title(w, D.name .. " — Редактор")
+    C.draw(w)
+  end
+  function w:receive(a)
+    if type(a) ~= "table" or not a.path then return end
+    local f = a.print and not a.path:find("%.page$") and lay or open
+    if a.print and changed then C.ask {title = "Друкувати", text = "Незбережений текст у «Редакторі» зникне. Продовжити?", ok = "Так", done = function() f(a.path) end} else f(a.path) end
+  end
 
   -- ---------------------------------------------------------------- drawing: on the screen with a scale, on paper as it is
 
@@ -389,10 +413,16 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
       end}
     end}}, 1)
     p.button("Скасувати", function() local h = table.remove(past) if h then D, at, mark, chosen, dirty, w.kind = h[1], h[2], nil, nil, true, nil end end, false, 30)
+    p.button("Картинка на весь аркуш…", function(mx, my) C.ask {title = "Надрукувати картинку", text = "Адреса картинки (https://…). Свої друкуються з «Файлів».", input = "", ok = "Далі", done = function(t)
+      if t == "" then return end
+      local ok, why = C.fetch(t, function(n) C.printPhoto(n) end)
+      if not ok then C.message("Не вийшло", why) end
+    end} end, false, 30)
     if chosen and D.p[chosen[1]] and D.p[chosen[1]].t[chosen[2]] == PIC then
       local s = D.p[chosen[1]].s[chosen[2]]
       p.head("Картинка")
       p.slider("Розмір", s.w, 24, 592, function(n) local k = min(n / s.w, 860 / s.h) D.p[chosen[1]].s[chosen[2]] = {pic = s.pic, item = s.item, sign = s.sign, w = s.w * k, h = s.h * k} s = D.p[chosen[1]].s[chosen[2]] touch() end)
+      if s.pic then p.button("Надрукувати лише її", function() C.printPhoto(s.pic) end, true, 30) end
       p.button("Прибрати картинку", function() save() cut({chosen[1], chosen[2] - 1}, {chosen[1], chosen[2]}) end, false, 30)
     end
     p.head("Почати з")
@@ -647,6 +677,6 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
     else return end
     show()
   end
-  if type(arg) == "table" and arg.path then open(arg.path) end
+  if type(arg) == "table" and arg.path then w:receive(arg) end
   return w
 end}

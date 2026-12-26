@@ -9,13 +9,13 @@ news=«Піаніно» й «Малювання» тепер серед ігор
 news=Нові блоки потребують мод 1.5.0 для гри 1.12.2
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 8782 01393af1 1.21.1/coffee/apps/cards.lua coffee/apps/cards.lua
-file 38485 80500e78 os/coffee/apps/cellar.lua coffee/apps/cellar.lua
+file 38485 80500e78 1.21.1/coffee/apps/cellar.lua coffee/apps/cellar.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 6896 32e8882e 1.21.1/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
 file 8804 0b676fc3 1.21.1/coffee/apps/drone.lua coffee/apps/drone.lua
 file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
-file 10006 62949c14 os/coffee/apps/files.lua coffee/apps/files.lua
+file 10006 62949c14 1.21.1/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
 file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
@@ -35,7 +35,7 @@ file 4393 7c7e703c 1.21.1/coffee/apps/pong.lua coffee/apps/pong.lua
 file 24952 565116ea 1.21.1/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
-file 10879 ebb4fce7 os/coffee/apps/radio.lua coffee/apps/radio.lua
+file 10879 ebb4fce7 1.21.1/coffee/apps/radio.lua coffee/apps/radio.lua
 file 10466 e98262e0 1.21.1/coffee/apps/robot.lua coffee/apps/robot.lua
 file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
 file 17260 718e5cc8 os/coffee/apps/settings.lua coffee/apps/settings.lua
@@ -50,7 +50,7 @@ file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
 file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 8661 72ff2b62 os/coffee/apps/turret.lua coffee/apps/turret.lua
-file 977 d663934b os/coffee/apps/view.lua coffee/apps/view.lua
+file 977 d663934b 1.21.1/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
 file 4 9b07d140 1.21.1/coffee/version coffee/version

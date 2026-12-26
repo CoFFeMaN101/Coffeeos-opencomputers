@@ -3,7 +3,7 @@ local v, theme, fs = C.v, C.theme, C.fs
 local colors = {0xF1ECE6, 0xE5534B, 0xE7A867, 0xF2D16B, 0x4FB477, 0x4C8DDE, 0x9B6FD8, 0x1A191D}
 
 return {name = "Малювання", color = 0x7C6BF0, new = function(file)
-  local w = {w = 860, h = 560, least = {860, 320}, trails = true, strokes = {}, color = colors[1], thick = 5}
+  local w = {w = 950, h = 560, least = {950, 320}, trails = true, strokes = {}, color = colors[1], thick = 5}
   function w:paint(x, y, width, height)
     v.fill(x, y, width, height - 12, theme.window)
     for i, c in ipairs(colors) do
@@ -21,7 +21,8 @@ return {name = "Малювання", color = 0x7C6BF0, new = function(file)
     end
     C.press(self, x + width - 104, y + 11, 90, 34, "Стерти", function() self.strokes = {} C.draw(self) end, theme.title)
     C.press(self, x + width - 202, y + 11, 90, 34, "Зберегти", function() self:save() end)
-    C.press(self, x + width - 300, y + 11, 90, 34, "Назад", function() self:undo() end, theme.title)
+    if C.canPrint(".paint") then C.press(self, x + width - 300, y + 11, 90, 34, "Друк", function() self:save(true) end, theme.title) end
+    C.press(self, x + width - 398, y + 11, 90, 34, "Назад", function() self:undo() end, theme.title)
     self.area = {x + 14, y + 58, width - 28, height - 72}
     v.fill(self.area[1], self.area[2], self.area[3], self.area[4], theme.field)
     if v.setPen then v.setPen(self.layer, self.area[1], self.area[2], self.area[3], self.area[4], self.color, self.thick) end
@@ -47,8 +48,8 @@ return {name = "Малювання", color = 0x7C6BF0, new = function(file)
     while #self.strokes > 0 do if table.remove(self.strokes)[7] then break end end
     C.draw(self)
   end
-  function w:save()
-    C.ask {title = "Зберегти малюнок", text = "Назва:", input = self.name or "малюнок", ok = "Зберегти", done = function(n)
+  function w:save(print)
+    C.ask {title = print and "Зберегти й надрукувати" or "Зберегти малюнок", text = "Назва:", input = self.name or "малюнок", ok = "Зберегти", done = function(n)
       n = n:gsub("[/\\:*?\"<>|]", "")
       if n == "" then return end
       local l = {}
@@ -57,7 +58,7 @@ return {name = "Малювання", color = 0x7C6BF0, new = function(file)
       if not ok then C.message("Не збереглося", why) return end
       self.name = n
       C.title(self, n .. " — Малювання")
-      C.notify("Малюнок збережено", "pictures/" .. n .. ".paint", "files")
+      if print then C.printFile("pictures/" .. n .. ".paint") else C.notify("Малюнок збережено", "pictures/" .. n .. ".paint", "files") end
     end}
   end
   function w:load(f)
