@@ -22,7 +22,7 @@ file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
 file 15833 1ee6cd70 os/coffee/apps/hd_holo.lua coffee/apps/hd_holo.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
 file 15101 b415881d 1.21.1/coffee/apps/home.lua coffee/apps/home.lua
-file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
+file 13264 d24f0fe4 1.21.1/coffee/apps/icons.lua coffee/apps/icons.lua
 file 51877 14248810 1.21.1/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 3405 838eb665 1.21.1/coffee/apps/mines.lua coffee/apps/mines.lua

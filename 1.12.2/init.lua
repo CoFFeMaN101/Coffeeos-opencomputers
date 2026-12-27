@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.53"
+local VERSION = "2.54"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -1725,10 +1725,56 @@ coffee = {
 
 do
   local f = load(fs.read(computer.getBootAddress(), "coffee/apps/icons.lua") or "", "=icons")
-  icon = f and f(v) or icon
+  icon = f and f(v, coffee) or icon
+end
+
+-- games that are only read when somebody starts them: their name and color
+coffee.plays = {
+  chess = {"Шахи", 0x8C5F3B}, checkers = {"Шашки", 0xA83E30}, sea = {"Морський бій", 0x2F6CA8}, guns = {"Артилерія", 0x5C8FB0}, hockey = {"Аерохокей", 0x8FB6CF},
+  td = {"Оборона бази", 0x4F8146}, brick = {"Арканоїд", 0x5A3A86}, space = {"Космос", 0x332B5E}, race = {"Гонки", 0xB8604A}, farm = {"Кавова ферма", 0x7A5A34},
+  bubble = {"Кульки", 0x4A86A8}, sudoku = {"Судоку", 0xC79A63}, pool = {"Більярд", 0x236B4E},
+}
+-- what they stand on
+function coffee.kit(id)
+  local f, why = load(fs.read(computer.getBootAddress(), "coffee/apps/kit.lua") or "error('no kit.lua', 0)", "=kit")
+  if not f then error(why, 0) end
+  return f(coffee, id)
 end
 
 local function loadApp(disk, name, id)
+  if coffee.plays[id] then
+    local a = {name = coffee.plays[id][1], color = coffee.plays[id][2], id = id}
+    function a.new()
+      -- a computer with ordinary memory has room for one of them
+      if computer.totalMemory() < 3 << 20 then
+        for _, w in ipairs({table.unpack(windows)}) do
+          if coffee.plays[w.app.id] and w.app ~= a then notify(w.app.name .. ": закрито", "Бракує пам'яті на дві гри", w.app.id) close(w) end
+        end
+      end
+      -- the others that nobody plays now make room
+      for _, q in ipairs(apps) do
+        local used = q == a
+        for _, w in ipairs(windows) do used = used or w.app == q end
+        if not used then q.real = nil end
+      end
+      if not a.real then
+        local ok, why = pcall(function()
+          local f, bad = load(fs.read(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua") or "error('Немає файла гри', 0)", "=" .. id)
+          if not f then error(bad, 0) end
+          a.real = f(coffee)
+        end)
+        if not ok then
+          a.real = nil
+          if tostring(why):find("not enough memory", 1, true) then why = "Комп'ютеру бракує пам'яті. Закрий інші вікна або постав HD-пам'ять" end
+          error(why, 0)
+        end
+      end
+      local w = a.real.new()
+      return w
+    end
+    apps[#apps + 1] = a
+    return a
+  end
   local text, why = fs.read(disk, name)
   local f, a
   if text then f, why = load(text, "=" .. id) end
@@ -1771,13 +1817,27 @@ coffee.catalog = {
   cards = {"Косинка", "Пасьянс на вечір"},
   words = {"Словко", "Вгадай слово за шість спроб"},
   pong = {"Понг", "Проти компа або удвох"},
+  chess = {"Шахи", "Проти комп'ютера або удвох"},
+  checkers = {"Шашки", "Бити треба обов'язково"},
+  sea = {"Морський бій", "Класика або з технікою"},
+  guns = {"Артилерія", "Кут, сила, вітер. Можна удвох"},
+  hockey = {"Аерохокей", "Мишкою, до семи голів"},
+  td = {"Оборона бази", "Башти, хвилі й боси"},
+  brick = {"Арканоїд", "Із власним редактором рівнів"},
+  space = {"Космос", "Хвилі, покращення й боси"},
+  race = {"Гонки", "Три траси й рекорди кола"},
+  farm = {"Кавова ферма", "Росте, навіть коли гра закрита"},
+  bubble = {"Кульки", "Три однакові зникають"},
+  sudoku = {"Судоку", "Підказка пояснює кожен хід"},
+  pool = {"Більярд", "Вісімка проти комп'ютера або удвох"},
   clock = {"Годинник", "Таймер, секундомір і будильник"},
   tasks = {"Диспетчер", "Пам'ять, вікна й робота у фоні"},
   piano = {"Піаніно", "Грай і записуй мелодії"},
   convert = {"Конвертер", "Незер, енергія, стаки, час"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake"}
+coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake", "chess", "checkers", "sea", "guns", "hockey", "td", "brick", "space", "race", "farm", "bubble", "sudoku", "pool"}
 coffee.games = {piano = true, paint = true, cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
+for id in pairs(coffee.plays) do coffee.games[id] = true end
 -- what the mod of the monitor can do; a program that needs more isn't offered
 function coffee.can(name)
   local m = v.getMonitor()
@@ -1786,6 +1846,7 @@ function coffee.can(name)
 end
 do
   local NEEDS = {turret = "getTurrets", robot = "getRobots", drone = "getDrones", cellar = "view", tanks = "pixels"}
+  for id in pairs(coffee.plays) do NEEDS[id] = "scene" end
   for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
 end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
@@ -2153,6 +2214,7 @@ function on.hd_up(_, x, y, b)
 end
 function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)}) do if w.web and w:web(id, what, value) then return end end end
 function on.hd_scroll(_, x, y, d) x, y = inFull(x, y) local w = cover.full and cover.full.w or under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
+function on.hd_post(_, from, text) if from ~= v.address then for _, w in ipairs({table.unpack(windows)}) do if w.post then w:post(from, text) end end end end
 function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
 function on.hd_close()
   mouseAt = nil
