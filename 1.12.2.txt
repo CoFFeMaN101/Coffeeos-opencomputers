@@ -1,7 +1,7 @@
 version=2.52
 mod=1.8.2
 news=Робот: більші області, кілька інструментів, ім'я та дорога додому
-news=Захист: потужність турелей і вибір зброї
+news=Захист: покращення роботи турелей
 news=Пристрої: аварійна зупинка реактора та раніші попередження
 news=Радіо: кнопки «далі» й «назад» ідуть каталогом, виправлення
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
@@ -23,7 +23,7 @@ file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5253 0af4ceaa 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 5212 e540dcb3 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
