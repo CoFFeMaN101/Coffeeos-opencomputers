@@ -3,7 +3,7 @@ local v, theme, component = C.v, C.theme, component
 
 -- transposers of OpenComputers put things in order: from one chest to the others round the same block, by rules.
 -- kept in the settings: address;from;the rest;side:rule,rule/side:rule#next transposer
-local SIDES = {[0] = "Знизу", "Зверху", "Північ", "Південь", "Захід", "Схід"}
+local SIDES = {[0] = "Знизу", "Зверху", "Північ", "Південь", "Захід", "Схід", "МЕ-система"}
 local KINDS = {
   {"ore", "Руди", {"ore", "руда"}}, {"ingot", "Злитки", {"ingot", "злиток", "слиток"}}, {"dust", "Пил", {"dust", "пил", "пыль"}},
   {"gem", "Самоцвіти", {"diamond", "emerald", "алмаз", "смарагд", "изумруд", "ruby", "sapphire", "quartz", "кварц"}},
@@ -33,7 +33,7 @@ local function keep()
   local t = {}
   for a, r in pairs(rules) do
     local l = {}
-    for s = 0, 5 do if r.to[s] and #r.to[s] > 0 then l[#l + 1] = s .. ":" .. table.concat(r.to[s], ",") end end
+    for s = 0, 6 do if r.to[s] and #r.to[s] > 0 then l[#l + 1] = s .. ":" .. table.concat(r.to[s], ",") end end
     if r.from or r.rest or #l > 0 then t[#t + 1] = a .. ";" .. (r.from or "") .. ";" .. (r.rest or "") .. ";" .. table.concat(l, "/") end
   end
   table.sort(t)
@@ -99,7 +99,8 @@ C.jobs.sorter = function()
           do
             local to = where(r, s)
             if to and computer.uptime() > (st.full[to] or 0) then
-              local n = call(a, "transferItem", r.from, to, s.size, s.slot)
+              local n
+              if to == 6 then n = C.monitor("toNet", a, r.from, s.slot // 1, math.min(64, s.size // 1)) else n = call(a, "transferItem", r.from, to, s.size, s.slot) end
               n = n == true and s.size or tonumber(n) or 0
               if n > 0 then
                 st.moved, st.last, done = st.moved + n, s.label, done + 1
@@ -109,7 +110,7 @@ C.jobs.sorter = function()
                 if done >= 6 then break end
               else
                 st.full[to] = computer.uptime() + 20
-                if not st.told or computer.uptime() - st.told > 600 then st.told = computer.uptime() C.notify("Скриня повна", (SIDES[to] or "?") .. ": нікуди класти " .. s.label, "sorter") end
+                if not st.told or computer.uptime() - st.told > 600 then st.told = computer.uptime() C.notify(to == 6 and "МЕ не приймає" or "Скриня повна", (SIDES[to] or "?") .. ": нікуди класти " .. s.label, "sorter") end
               end
             end
           end
@@ -143,7 +144,7 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
     local t = {all = {}}
     seen[a], seenAt[a] = t, computer.uptime()
     local have = {}
-    for s = 0, 5 do
+    for s = 0, 6 do
       local l, n, where_ = things(a, s)
       if l then
         local used, box = 0, {n, things = {}, at = where_}
@@ -170,7 +171,7 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
   end
   local function mods(a) local have, l = {}, {} for _, x in ipairs(look(a).all) do if x[3] ~= "minecraft" and not have[x[3]] then have[x[3]] = true l[#l + 1] = x[3] end end table.sort(l) return l end
   -- chests can have names of their own: address:side=name;
-  local function called(a, s) return (C.settings.sortnames or ""):match((a .. ":" .. s):gsub("%-", "%%-") .. "=([^;]*)") or "Скриня: " .. unicode.lower(SIDES[s]) end
+  local function called(a, s) return (C.settings.sortnames or ""):match((a .. ":" .. s):gsub("%-", "%%-") .. "=([^;]*)") or s == 6 and SIDES[6] or "Скриня: " .. unicode.lower(SIDES[s]) end
   local function call_(a, s)
     C.ask {title = "Назва скрині", text = "Наприклад, «Руди» або «Лут»:", input = (called(a, s):gsub("^Скриня: .*$", "")), done = function(t)
       local l = (C.settings.sortnames or ""):gsub((a .. ":" .. s):gsub("%-", "%%-") .. "=[^;]*;", "")
@@ -230,12 +231,12 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
     if #l == 0 then
       C.icon("sorter", x + width / 2 - 40, y + 60, 80)
       C.middle(x, y + 158, width, 30, "Як зібрати сортувальник", theme.text, 22, "bold")
-      for i, q in ipairs {"1. Постав блок Transposer з OpenComputers", "2. Впритул до нього з різних боків постав скрині, до шести", "3. Під'єднай його до комп'ютера кабелем або бездротовим мостом", "4. Тут обери, з якої скрині забирати і що куди класти"} do C.middle(x, y + 190 + i * 32, width, 26, q, theme.dim, 17) end
+      for i, q in ipairs {"1. Постав блок Transposer з OpenComputers", "2. Впритул до нього з різних боків постав скрині, до шести", "3. Під'єднай його до комп'ютера кабелем або бездротовим мостом", "4. Тут обери, з якої скрині забирати і що куди класти", "Прив'язана зчитувачем МЕ-мережа теж з'явиться серед скринь"} do C.middle(x, y + 190 + i * 32, width, 26, q, theme.dim, 17) end
       return
     end
     local on, r, st = C.settings.sorting ~= "0", rule(a), state[a] or {full = {}, log = {}, moved = 0}
     local chests, targets = {}, 0
-    for _, s in ipairs {1, 2, 3, 4, 5, 0} do if t[s] then chests[#chests + 1] = s if s ~= r.from and (r.to[s] and #r.to[s] > 0 or r.rest == s) then targets = targets + 1 end end end
+    for _, s in ipairs {1, 2, 3, 4, 5, 0, 6} do if t[s] then chests[#chests + 1] = s if s ~= r.from and (r.to[s] and #r.to[s] > 0 or r.rest == s) then targets = targets + 1 end end end
     if r.from and not t[r.from] then r.from = nil end
 
     -- one sentence about what is going on
@@ -248,7 +249,7 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
     elseif not r.from then say, color = "Крок 1: обери зліва, з якої скрині забирати", theme.accent2
     elseif targets == 0 then say, color = "Крок 2: додай праворуч, що куди класти", theme.accent2
     elseif not on then say, color = "Пауза", theme.accent2
-    elseif stuck then say, color = "Повна: " .. called(a, stuck), theme.red
+    elseif stuck then say, color = stuck == 6 and "МЕ-система не приймає: немає місця або енергії" or "Повна: " .. called(a, stuck), theme.red
     elseif waits > 0 and st.flow and computer.uptime() - st.flow.at < 4 then say, color = "Розкладаю", theme.green
     elseif waits > 0 then say, color = "Лишилось те, для чого немає правила", theme.accent2
     else say, color = "Усе розкладено, чекаю на нові речі", theme.green end
@@ -268,6 +269,7 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
     v.text(x + 30, top + 14, "Звідки забирати", theme.dim, 14, "bold")
     local cy = top + 42
     for _, s in ipairs(chests) do
+      if s == 6 then break end
       local from = r.from == s
       v.fill(x + 26, cy, lw - 24, 46, from and theme.accent or theme.title, 1, 10)
       v.circle(x + 46, cy + 23, 8, from and 0xFFFFFF or theme.line)
@@ -300,8 +302,8 @@ return {name = "Сортувальник", color = 0xE0715A, new = function()
       if live or full then v.outline(rx, ry, rw, rh, full and theme.red or theme.green, 2, 14) end
       local name = C.fit(called(a, s), rw - 330, 17, "bold")
       v.text(rx + 16, ry + 11, name, theme.text, 17, "bold")
-      v.text(rx + 26 + v.textWidth(name, 17, "bold"), ry + 14, full and "повна" or box[2] .. " з " .. box[1], full and theme.red or theme.dim, 13)
-      C.press(self, rx + rw - 104, ry + 8, 94, 28, "Назвати", function() call_(a, s) end, theme.window, theme.text)
+      v.text(rx + 26 + v.textWidth(name, 17, "bold"), ry + 14, full and (s == 6 and "не приймає" or "повна") or s == 6 and "" or box[2] .. " з " .. box[1], full and theme.red or theme.dim, 13)
+      if s ~= 6 then C.press(self, rx + rw - 104, ry + 8, 94, 28, "Назвати", function() call_(a, s) end, theme.window, theme.text) end
       if box.at then C.press(self, rx + rw - 204, ry + 8, 94, 28, "Де вона?", function() show(box, called(a, s)) end, theme.window, theme.text) end
       -- what goes in, and one more
       local qx, qy, hidden = rx + 14, ry + 44, 0

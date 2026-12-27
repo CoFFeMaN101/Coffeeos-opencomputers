@@ -1,15 +1,7 @@
 local C = ...
 local v, theme, fs = C.v, C.theme, C.fs
 local FILE = "coffee/radio.txt"
-local first = {
-  {"Хіт FM", "http://online.hitfm.ua/HitFM"},
-  {"Радіо ROKS", "http://online.radioroks.ua/RadioROKS"},
-  {"Kiss FM", "http://online.kissfm.ua/KissFM"},
-  {"Радіо Relax", "http://online.radiorelax.ua/RadioRelax"},
-  {"Мелодія FM", "http://online.melodiafm.ua/MelodiaFM"},
-  {"SomaFM: спокійне", "https://ice1.somafm.com/groovesalad-128-mp3"},
-  {"SomaFM: 80-ті", "https://ice1.somafm.com/u80s-128-mp3"},
-}
+local first = C.stations
 
 return {name = "Радіо", color = 0xC94F8D, new = function()
   local w = {w = 480, h = 640, fixed = true, every = 1, top = 0, at = 1}

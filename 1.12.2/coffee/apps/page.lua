@@ -413,7 +413,7 @@ return {name = "Редактор", color = 0x5F8FC9, new = function(arg)
       end}
     end}}, 1)
     p.button("Скасувати", function() local h = table.remove(past) if h then D, at, mark, chosen, dirty, w.kind = h[1], h[2], nil, nil, true, nil end end, false, 30)
-    p.button("Картинка на весь аркуш…", function(mx, my) C.ask {title = "Надрукувати картинку", text = "Адреса картинки (https://…). Свої друкуються з «Файлів».", input = "", ok = "Далі", done = function(t)
+    p.button("Картинка з адреси…", function(mx, my) C.ask {title = "Надрукувати картинку", text = "Адреса картинки (https://…). Займе весь аркуш, без полів. Свої друкуються з «Файлів».", input = "", ok = "Далі", done = function(t)
       if t == "" then return end
       local ok, why = C.fetch(t, function(n) C.printPhoto(n) end)
       if not ok then C.message("Не вийшло", why) end

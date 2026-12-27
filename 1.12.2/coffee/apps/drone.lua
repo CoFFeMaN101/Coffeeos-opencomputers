@@ -42,6 +42,11 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
     reach = tonumber(reach) or 5000
     v.text(x + 18, ry, string.format("Зв'язок на %d м. ", math.min(far, reach)) .. (n == 0 and "Антена на даху збільшить його до 5000" or n == 6 and "Антена на повну висоту" or string.format("Антена %d з 6 блоків: вища дістане далі", n or 0)), theme.dim, 14)
     ry = ry + 26
+    -- why it isn't as far as the player expects
+    local _, _, apart, hidden = C.monitor("getAntenna")
+    if (apart or 0) > 1 and n < 6 then v.text(x + 18, ry, C.fit(string.format("Антен окремо: %d, а рахується лише найвища. Постав їх одну на одну", apart // 1), width - 36, 14), theme.accent2, 14) ry = ry + 24
+    elseif (hidden or 0) > 0 and n < 6 then v.text(x + 18, ry, C.fit("Є антена, над якою не чисте небо. Прибери блоки над нею", width - 36, 14), theme.accent2, 14) ry = ry + 24 end
+    if far < reach then v.text(x + 18, ry, C.fit("Далі не пускає дальність у налаштуваннях дрона: " .. far .. " м", width - 36, 14), theme.dim, 14) ry = ry + 24 end
     -- on its way or left somewhere, near or far: back into the hands
     local function take(d)
       local ok, no

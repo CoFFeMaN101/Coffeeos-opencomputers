@@ -22,7 +22,8 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
     end
     self.readOnly = not found or found.readOnly
     self.items = {}
-    if found then
+    if self.bin then self.readOnly, self.items = true, fs.bin.list() for _, q in ipairs(self.items) do q.size = not q.dir and invoke(fs.home(), "size", "coffee/bin/" .. q.id) or 0 end
+    elseif found then
       for _, n in ipairs(invoke(self.disk, "list", self.path == "" and "/" or self.path) or {}) do
         local dir = n:sub(-1) == "/"
         n = n:gsub("/$", "")
@@ -39,6 +40,7 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
 
   function w:enter(i)
     local f = self.items[i]
+    if self.bin then return end
     if f.dir then self.path = self:full(f.name) self:show()
     else C.openFile(self:full(f.name), self.disk) end
   end
@@ -59,7 +61,7 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
     v.text(x + 18, y + 12, "Диски", theme.dim, 14, "bold")
     for i, d in ipairs(self.disks) do
       local ry = y + 38 + (i - 1) * 62
-      if d.address == self.disk then v.fill(x + 8, ry, SIDE - 16, 56, theme.accent, 0.35, 9) end
+      if d.address == self.disk and not self.bin then v.fill(x + 8, ry, SIDE - 16, 56, theme.accent, 0.35, 9) end
       C.icon(d.readOnly and "floppy" or "disk", x + 14, ry + 5, 22)
       v.clip(x + 16, ry, SIDE - 30, 56)
       v.text(x + 42, ry + 6, d.name, theme.text, 16)
@@ -71,16 +73,25 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
         v.fill(x + 18, ry + 36, SIDE - 40, 8, theme.field, 1, 4)
         if part > 0.03 then v.fill(x + 18, ry + 36, (SIDE - 40) * math.min(1, part), 8, part > 0.9 and theme.red or theme.accent2, 1, 4) end
       end
-      C.hit(self, x + 8, ry, SIDE - 16, 56, function() self.disk, self.path = d.address, "" self:show() end)
+      C.hit(self, x + 8, ry, SIDE - 16, 56, function() self.disk, self.path, self.bin = d.address, "", nil self:show() end)
+    end
+    if fs.home() then
+      local ry, n = y + 46 + #self.disks * 62, #fs.bin.list()
+      if self.bin then v.fill(x + 8, ry, SIDE - 16, 40, theme.accent, 0.35, 9) end
+      v.polygon(n > 0 and theme.accent2 or theme.dim, 1, x + 17, ry + 15, x + 33, ry + 15, x + 31, ry + 31, x + 19, ry + 31)
+      v.fill(x + 15, ry + 10, 20, 3, n > 0 and theme.accent2 or theme.dim, 1, 1)
+      v.text(x + 44, ry + 11, "Кошик" .. (n > 0 and " (" .. n .. ")" or ""), theme.text, 16)
+      C.hit(self, x + 8, ry, SIDE - 16, 40, function() self.bin = true self:show() end)
     end
     if not self.disk then v.text(x + SIDE + 24, y + 24, "Немає жодного диска", theme.dim, 17) return end
 
     local X, R = x + SIDE + 14, x + width - 14
     C.press(self, X, y + 10, 38, 32, "↑", function()
+      if self.bin then self.bin = nil self:show() return end
       if self.path ~= "" then self.path = self.path:match("^(.*)/[^/]*$") or "" self:show() end
     end, theme.title, self.path == "" and theme.dim or theme.text)
     v.clip(X + 48, y, R - X - 48, 50)
-    v.text(X + 50, y + 16, "/" .. self.path, theme.text, 16)
+    v.text(X + 50, y + 16, self.bin and "Кошик: 40 останніх видалених" or "/" .. self.path, theme.text, 16)
     v.clip(x, y, width, height)
 
     -- buttons at the bottom
@@ -112,19 +123,28 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
     end
     local function rename() name("Перейменувати", f.name, function(t) check(invoke(self.disk, "rename", self:full(f.name), self:full(t))) end) end
     local function remove()
-      C.ask {title = "Видалити", text = "Видалити «" .. f.name .. "»" .. (f.dir and " з усім вмістом" or "") .. "? Повернути не вийде.", ok = "Видалити", danger = true,
-        done = function() check(invoke(self.disk, "remove", self:full(f.name))) end}
+      C.ask {title = "Видалити", text = "Видалити «" .. f.name .. "»" .. (f.dir and " з усім вмістом" or "") .. "? " .. (self.disk == fs.home() and "Лежатиме в кошику, звідти можна повернути." or "На цьому диску кошика немає, повернути не вийде."), ok = "Видалити", danger = true,
+        done = function() if self.disk == fs.home() then check(fs.bin.put(self:full(f.name))) else check(invoke(self.disk, "remove", self:full(f.name))) end end}
     end
+    local function back() local ok, to = fs.bin.back(f) check(ok, to) if ok then C.notify("Повернуто", "/" .. to, "files") end end
+    local function gone() C.ask {title = "Видалити назавжди", text = "«" .. f.name .. "» зникне остаточно.", ok = "Видалити", danger = true, done = function() fs.bin.clear(f) self:show() end} end
+    if self.bin then
+      tool("Повернути", f, back, f and theme.accent)
+      tool("Видалити назавжди", f, gone, f and theme.red)
+      tool("Очистити кошик", #self.items > 0, function() C.ask {title = "Очистити кошик", text = "Усе в кошику зникне назавжди.", ok = "Очистити", danger = true, done = function() fs.bin.clear() self:show() end} end)
+    else
     tool("+ Файл", can, newFile)
     tool("+ Папка", can, newDir)
     tool("Копіювати", f, copy)
     tool("Вставити", can and clip, paste)
     tool("Назва", can and f, rename)
     tool("Видалити", can and f, remove, f and can and theme.red)
+    end
     -- what the right button offers; made anew with every picture, so it knows the chosen file
     function self:offer(mx, my)
       local sx, sy = C.at(self, mx, my)
       local i = self.pick
+      if self.bin then if f then C.popup(sx, sy, {{"Повернути", back}, {"Видалити назавжди", gone, red = true}}) end return end
       local home = f and self.disk == fs.home() and (f.name:find("%.paint$") or f.name:find("%.jpe?g$"))
       C.popup(sx, sy, home and {
         {"Відкрити", function() self:enter(i) end}, {"Друкувати", C.canPrint(f.name) and function() C.printFile(self:full(f.name)) end or nil}, {"На аркуш у «Редакторі»", C.canPrint(f.name) and function() C.layOut(self:full(f.name)) end or nil}, {"Зробити шпалерами", function() C.settings.wallpaper = self:full(f.name) C.saveSettings() C.refresh() end}, {"Перейменувати", rename}, {"На робочий стіл", function() C.toDesk("file", self:full(f.name)) end}, false, {"Видалити", remove, red = true},
@@ -170,9 +190,9 @@ return {name = "Файли", color = 0xD9A441, new = function(where)
       if self.pick <= self.top then self.top = self.pick - 1 elseif self.pick > self.top + self.rows then self.top = self.pick - self.rows end
       C.draw(self)
     elseif k == 257 and self.pick then self:enter(self.pick)
-    elseif k == 259 and self.path ~= "" then self.path = self.path:match("^(.*)/[^/]*$") or "" self:show() end
+    elseif k == 259 and not self.bin and self.path ~= "" then self.path = self.path:match("^(.*)/[^/]*$") or "" self:show() end
   end
-  function w:receive(p) if type(p) == "string" then self.disk, self.path = fs.home(), p self:show() end end
+  function w:receive(p) if type(p) == "string" then self.bin = nil self.disk, self.path = fs.home(), p self:show() end end
   if type(where) == "string" then w.disk, w.path = fs.home(), where end
   w:load()
   return w

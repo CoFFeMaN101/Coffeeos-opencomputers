@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.50"
+local VERSION = "2.51"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -111,6 +111,53 @@ function fs.copy(from, a, to, b)
   local text, why = fs.read(from, a)
   if not text then return false, why end
   return fs.write(to, b, text)
+end
+
+-- what is deleted stays in the bin for a while: coffee/bin/<number>, and a list of where it was
+fs.bin = {}
+local BIN, LIST = "coffee/bin/", "coffee/bin.txt"
+function fs.bin.list()
+  local l = {}
+  for id, dir, path in (fs.read(fs.home(), LIST) or ""):gmatch("(%d+)\t(%d)\t([^\n]+)") do l[#l + 1] = {id = tonumber(id), dir = dir == "1", path = path, name = path:match("([^/]*)$")} end
+  return l
+end
+local function keepBin(l)
+  local t = {}
+  for i, q in ipairs(l) do t[i] = q.id .. "\t" .. (q.dir and 1 or 0) .. "\t" .. q.path end
+  return fs.write(fs.home(), LIST, table.concat(t, "\n"))
+end
+function fs.bin.clear(q)
+  local d, l = fs.home(), {}
+  for _, o in ipairs(fs.bin.list()) do if not q or o.id == q.id then invoke(d, "remove", BIN .. o.id) else l[#l + 1] = o end end
+  keepBin(l)
+end
+function fs.bin.put(path)
+  local d, l = fs.home(), fs.bin.list()
+  local id = 1
+  for _, q in ipairs(l) do id = math.max(id, q.id + 1) end
+  local dir = invoke(d, "isDirectory", path)
+  if not invoke(d, "exists", BIN) then invoke(d, "makeDirectory", BIN) end
+  if not invoke(d, "rename", path, BIN .. id) then return false, "Диск не дозволив" end
+  table.insert(l, 1, {id = id, dir = dir, path = path})
+  -- the oldest make room
+  while #l > 40 do invoke(d, "remove", BIN .. table.remove(l).id) end
+  keepBin(l)
+  return true
+end
+function fs.bin.back(q)
+  local d, l = fs.home(), {}
+  local to, k = q.path, 1
+  while invoke(d, "exists", to) do
+    k = k + 1
+    local a, b = q.path:match("^(.+)(%.[^./]*)$")
+    to = (a or q.path) .. " " .. k .. (b or "")
+  end
+  local dir = to:match("^(.*)/[^/]*$")
+  if dir and dir ~= "" and not invoke(d, "exists", dir) then invoke(d, "makeDirectory", dir) end
+  if not invoke(d, "rename", BIN .. q.id, to) then return false, "Диск не дозволив" end
+  for _, o in ipairs(fs.bin.list()) do if o.id ~= q.id then l[#l + 1] = o end end
+  keepBin(l)
+  return true, to
 end
 
 local settings = {wallpaper = "1", accent = "1", sound = "1", cookies = "1", theme = "dark", apps = "", wclock = "1", wweather = "1", wenergy = "1", wnote = "0", wtodo = "1", pins = "", idle = "0"}
@@ -504,8 +551,8 @@ function itemMenu(it, x, y)
   elseif it.kind == "file" then
     l[#l + 1] = false
     add("Видалити файл", function()
-      coffee.ask {title = "Видалити файл", text = "Видалити «" .. label(it) .. "»? Повернути не вийде.", ok = "Видалити", danger = true, done = function()
-        if invoke(fs.home(), "remove", it.key) then forget(it) changed() else message("Не вийшло", "Диск не дозволив") end
+      coffee.ask {title = "Видалити файл", text = "Перемістити «" .. label(it) .. "» в кошик? Повернути можна у «Файлах».", ok = "Видалити", danger = true, done = function()
+        if fs.bin.put(it.key) then forget(it) changed() else message("Не вийшло", "Диск не дозволив") end
       end}
     end).red = true
   end
@@ -1668,6 +1715,7 @@ coffee = {
   end,
   -- a picture from the internet; done(name of the file) once it is on the disk
   fetch = function(address, done)
+    if address:sub(1, 5) == "data:" or #address > 4000 then return false, "Це не адреса, а сама картинка, зашита в текст (так робить пошук Google). Відкрий картинку на її сайті й скопіюй адресу там" end
     local ok, why = monitor("fetchPicture", user or "", address)
     if not ok then return false, "Картинку завантажує гра гравця біля комп'ютера, а поряд нікого немає" end
     wanted = done
@@ -2153,6 +2201,7 @@ function on.hd_alarm(_, id, name, what, value, who)
   elseif what == "turret" then notify(name .. " помітила чужого", who, "turret") beep(1500, 0.1) beep(1100, 0.1) return
   elseif what == "alarm" then coffee.alarm = true notify("Тривога!", who, "turret") if coffee.jobs.home then coffee.jobs.home() end return
   elseif what == "calm" then coffee.alarm = nil notify("Відбій тривоги", "", "turret") return
+  elseif what == "ammo" then notify(name .. ": закінчуються набої", value < 1 and "Стріляти вже нічим" or "Лишилось пострілів: " .. value // 1, "turret") beep(600, 0.15) beep(450, 0.2) return
   elseif what == "robot" then notify("Робот " .. name, who, "robot") beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "made" then notify("Черга готова", name .. ": " .. who, "energy", id) beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return
@@ -2175,11 +2224,37 @@ function on.hd_browser(_, who, now, all)
 end
 -- a picture from the internet, or one dropped on the game's window
 function on.hd_blocks(_, words, lines) if coffee.blocks then coffee.blocks(words, lines) end end
+-- what the radio begins with
+coffee.stations = {
+  {"Хіт FM", "http://online.hitfm.ua/HitFM"},
+  {"Радіо ROKS", "http://online.radioroks.ua/RadioROKS"},
+  {"Kiss FM", "http://online.kissfm.ua/KissFM"},
+  {"Радіо Relax", "http://online.radiorelax.ua/RadioRelax"},
+  {"Мелодія FM", "http://online.melodiafm.ua/MelodiaFM"},
+  {"SomaFM: спокійне", "https://ice1.somafm.com/groovesalad-128-mp3"},
+  {"SomaFM: 80-ті", "https://ice1.somafm.com/u80s-128-mp3"},
+}
+-- a click on the monitor with a player in the hand: the stations of the radio go into it
+function on.hd_player(_, who)
+  local text, l = fs.read(fs.home(), "coffee/radio.txt") or "", {}
+  for n, u in text:gmatch("([^\t\n]+)\t([^\n]+)") do l[#l + 1] = n .. "\t" .. u end
+  if text:sub(1, 4) ~= "all\n" then for _, s in ipairs(coffee.stations) do l[#l + 1] = s[1] .. "\t" .. s[2] end end
+  monitor("givePlayer", who, table.concat(l, "\n"))
+end
+-- a program that needs another size, kept about where it is
+function coffee.resize(w, width, h)
+  if not w.layer then w.w, w.h = width, h return end
+  if full then unzoom() end
+  width, h = math.min(width, W - 20), math.min(h, H - BAR - 10)
+  local x = math.max(10, math.min(math.floor(w.x + (w.w - width) / 2), W - width - 10))
+  local y = math.max(5, math.min(w.y, H - BAR - h - 5))
+  shape(w, x, y, width, h, w.back)
+end
 function on.hd_printed() notify("Надруковано", "Забери аркуші з принтера", "printer") end
 function on.hd_picture(_, ok, name)
   local done = wanted
   wanted = nil
-  if not ok then message("Картинка не завантажилась", "Підходять JPG і PNG до 32 МБ. Перевір адресу: вона має вести на саму картинку, а не на сторінку.") return end
+  if not ok then message("Картинка не завантажилась", name ~= "" and name or "Підходять JPG і PNG до 32 МБ. Перевір адресу: вона має вести на саму картинку, а не на сторінку.") return end
   local d, home = monitor("takePicture"), fs.home()
   if not d or not home then return end
   name = name:gsub("[/\\:*?\"<>|\n]", "")

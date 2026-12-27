@@ -25,7 +25,7 @@ file 15101 b415881d 1.21.1/coffee/apps/home.lua coffee/apps/home.lua
 file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 51877 14248810 1.21.1/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
-file 3405 838eb665 os/coffee/apps/mines.lua coffee/apps/mines.lua
+file 3405 838eb665 1.21.1/coffee/apps/mines.lua coffee/apps/mines.lua
 file 12093 a1ff4558 1.21.1/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 35019 5a9653c9 1.21.1/coffee/apps/page.lua coffee/apps/page.lua
@@ -38,7 +38,7 @@ file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
 file 10879 ebb4fce7 1.21.1/coffee/apps/radio.lua coffee/apps/radio.lua
 file 10466 e98262e0 1.21.1/coffee/apps/robot.lua coffee/apps/robot.lua
 file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
-file 17260 718e5cc8 os/coffee/apps/settings.lua coffee/apps/settings.lua
+file 17260 718e5cc8 1.21.1/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
 file 20198 bfe69565 1.21.1/coffee/apps/sorter.lua coffee/apps/sorter.lua
 file 9123 96e7ee26 os/coffee/apps/stock.lua coffee/apps/stock.lua
@@ -49,7 +49,7 @@ file 3095 ae202a78 os/coffee/apps/tasks.lua coffee/apps/tasks.lua
 file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
 file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
-file 8661 72ff2b62 os/coffee/apps/turret.lua coffee/apps/turret.lua
+file 8661 72ff2b62 1.21.1/coffee/apps/turret.lua coffee/apps/turret.lua
 file 977 d663934b 1.21.1/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
