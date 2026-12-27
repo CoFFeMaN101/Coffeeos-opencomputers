@@ -1,16 +1,15 @@
-version=2.54
+version=2.55
 mod=1.9.0
-news=Настільні ігри: шахи, шашки, морський бій, більярд і судоку
-news=Швидкі ігри: гонки, космос, арканоїд, аерохокей і кульки
-news=Стратегії: оборона бази, артилерія та кавова ферма
-news=Гра з другом: кожен за своїм комп'ютером
+news=Швидкі ігри: плавніша картинка
+news=Шашки: можна запропонувати нічию
+news=Більярд: видно свої кулі й причину переходу ходу
 file 10281 560d1062 1.12.2/coffee/apps/brick.lua coffee/apps/brick.lua
 file 7561 0a770ffe 1.12.2/coffee/apps/bubble.lua coffee/apps/bubble.lua
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 10994 2151ea11 1.12.2/coffee/apps/cards.lua coffee/apps/cards.lua
 file 38987 bd1ec610 1.12.2/coffee/apps/cellar.lua coffee/apps/cellar.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
-file 10725 5092e4ca 1.12.2/coffee/apps/checkers.lua coffee/apps/checkers.lua
+file 12283 8aca3b4a 1.12.2/coffee/apps/checkers.lua coffee/apps/checkers.lua
 file 13985 a6682568 1.12.2/coffee/apps/chess.lua coffee/apps/chess.lua
 file 6882 f1cbdd94 1.12.2/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
@@ -19,7 +18,7 @@ file 39307 81dcc489 1.12.2/coffee/apps/energy.lua coffee/apps/energy.lua
 file 6820 69cd4b15 1.12.2/coffee/apps/farm.lua coffee/apps/farm.lua
 file 12577 c7296ac5 1.12.2/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
-file 9465 608c8e86 1.12.2/coffee/apps/gameicons.lua coffee/apps/gameicons.lua
+file 9465 f20d0a18 1.12.2/coffee/apps/gameicons.lua coffee/apps/gameicons.lua
 file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
 file 5214 000cb379 os/coffee/apps/guard.lua coffee/apps/guard.lua
 file 10132 4f585823 1.12.2/coffee/apps/guns.lua coffee/apps/guns.lua
@@ -28,17 +27,18 @@ file 5689 766c57f6 1.12.2/coffee/apps/hockey.lua coffee/apps/hockey.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
 file 15980 70871b9b 1.12.2/coffee/apps/home.lua coffee/apps/home.lua
 file 13674 cca3a162 1.12.2/coffee/apps/icons.lua coffee/apps/icons.lua
-file 23481 377307f0 1.12.2/coffee/apps/kit.lua coffee/apps/kit.lua
+file 24151 8de69cbb 1.12.2/coffee/apps/kit.lua coffee/apps/kit.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5500 a935a616 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 5266 1f972782 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
 file 5139 0ad8ff4a 1.12.2/coffee/apps/piano.lua coffee/apps/piano.lua
+file 4375 06ca99bf 1.12.2/coffee/apps/play.lua coffee/apps/play.lua
 file 4433 e6b92c55 1.12.2/coffee/apps/pong.lua coffee/apps/pong.lua
-file 13802 26ffa57b 1.12.2/coffee/apps/pool.lua coffee/apps/pool.lua
+file 14424 5ae6dbab 1.12.2/coffee/apps/pool.lua coffee/apps/pool.lua
 file 25056 8ce09922 1.12.2/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 10787 a76dba21 1.12.2/coffee/apps/race.lua coffee/apps/race.lua
@@ -65,5 +65,5 @@ file 13483 63160318 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
 file 1184 7896f0f6 1.12.2/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 4 ca30b2df 1.12.2/coffee/version coffee/version
-file 129720 f29cc212 1.12.2/init.lua init.lua
+file 4 bd378249 1.12.2/coffee/version coffee/version
+file 130396 b309df51 1.12.2/init.lua init.lua

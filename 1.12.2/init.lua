@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.54"
+local VERSION = "2.55"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -85,6 +85,12 @@ function fs.read(d, name)
   return table.concat(t)
 end
 
+-- what lies in a folder of the main disk
+function fs.names(dir)
+  local t = {}
+  if fs.home() and invoke(fs.home(), "exists", dir) then for _, n in ipairs(invoke(fs.home(), "list", dir) or {}) do t[n] = true end end
+  return t
+end
 function fs.write(d, name, text)
   if not d then return false, "Немає диска для запису" end
   if invoke(d, "isReadOnly") then return false, "Цей диск лише для читання" end
@@ -1728,11 +1734,11 @@ do
   icon = f and f(v, coffee) or icon
 end
 
--- games that are only read when somebody starts them: their name and color
+-- games that are only read when somebody starts them: their name, their color, and whether they are too fast for the computer itself
 coffee.plays = {
-  chess = {"Шахи", 0x8C5F3B}, checkers = {"Шашки", 0xA83E30}, sea = {"Морський бій", 0x2F6CA8}, guns = {"Артилерія", 0x5C8FB0}, hockey = {"Аерохокей", 0x8FB6CF},
-  td = {"Оборона бази", 0x4F8146}, brick = {"Арканоїд", 0x5A3A86}, space = {"Космос", 0x332B5E}, race = {"Гонки", 0xB8604A}, farm = {"Кавова ферма", 0x7A5A34},
-  bubble = {"Кульки", 0x4A86A8}, sudoku = {"Судоку", 0xC79A63}, pool = {"Більярд", 0x236B4E},
+  chess = {"Шахи", 0x8C5F3B}, checkers = {"Шашки", 0xA83E30}, sea = {"Морський бій", 0x2F6CA8}, guns = {"Артилерія", 0x5C8FB0, true}, hockey = {"Аерохокей", 0x8FB6CF, true},
+  td = {"Оборона бази", 0x4F8146, true}, brick = {"Арканоїд", 0x5A3A86, true}, space = {"Космос", 0x332B5E, true}, race = {"Гонки", 0xB8604A, true}, farm = {"Кавова ферма", 0x7A5A34, true},
+  bubble = {"Кульки", 0x4A86A8, true}, sudoku = {"Судоку", 0xC79A63}, pool = {"Більярд", 0x236B4E, true},
 }
 -- what they stand on
 function coffee.kit(id)
@@ -1745,6 +1751,11 @@ local function loadApp(disk, name, id)
   if coffee.plays[id] then
     local a = {name = coffee.plays[id][1], color = coffee.plays[id][2], id = id}
     function a.new()
+      if coffee.plays[id][3] and v.play then
+        local f, why = load(fs.read(computer.getBootAddress(), "coffee/apps/play.lua") or "error('no play.lua', 0)", "=play")
+        if not f then error(why, 0) end
+        return f(coffee, id, a.name, fs.read(computer.getBootAddress(), "coffee/apps/" .. id .. ".lua") or "")
+      end
       -- a computer with ordinary memory has room for one of them
       if computer.totalMemory() < 3 << 20 then
         for _, w in ipairs({table.unpack(windows)}) do

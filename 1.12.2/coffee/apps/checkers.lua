@@ -81,7 +81,15 @@ self.res=nil
 self.wait=0
 self.lastM=nil
 self.q=0
-self.a=nil end,play=function(self,m) self.q=((_t(_len(m.taken)) or (_abs(self.b[m.from])==1)) and 0 or (self.q+1))
+self.a=nil
+self.ask=""
+self.say="" end,duel=function(self) do return (_every(self.b,function(v) do return (not _t(v) or (_abs(v)==2)) end end) and (_len(_filter(self.b,function(v) do return v end end))==2)) end end,offer=function(self) if (self.mode=="net") then if (self.ask=="in") then self:agree() else self.ask="out"
+self.say="Чекаємо на відповідь друга"
+net.send("draw") end else if (self.mode=="two") then self:agree() else if ((_len(_filter(self.b,function(v) do return v end end))<=8) and (chk:score(self.b,(-1))<60)) then self:agree() else self.say="Комп'ютер хоче грати далі" end end end end,agree=function(self) if (self.mode=="net") then net.send("draw+") end
+self.res="Нічия"
+self.why="За згодою" end,play=function(self,m) self.ask=""
+self.say=""
+self.q=((_t(_len(m.taken)) or (_abs(self.b[m.from])==1)) and 0 or (self.q+1))
 self.a={m=m,v=self.b[m.from],t=0,b=self.b}
 self.b=chk:make(self.b,m)
 self.t=(-self.t)
@@ -90,7 +98,8 @@ self.done={n=0}
 self.lastM=m
 self.l=chk:moves(self.b,self.t)
 self.wait=(.5+(_len(m.path)*.25))
-if not _t(_len(self.l)) then self.res=((self.t>0) and "Чорні" or "Білі") else if (self.q>29) then self.res="Нічия" end end end,draw=function(self,dt) vsBar(self)
+if not _t(_len(self.l)) then self.res=((self.t>0) and "Чорні" or "Білі") else if ((self.q>29) or ((self.q>9) and _t(self:duel()))) then self.res="Нічия"
+self.why=((self.q>29) and "30 ходів дамками без взяття" or "Дамка на дамку, ніхто не виграє") end end end,draw=function(self,dt) vsBar(self)
 local z=66 local x=30 local y=68
 boardFrame(x,y,z)
 local bl=self:black() local at at=function(i) if _t(bl) then do return {[0]=((x+((7-(i%8))*z))+(z/2)),((y+((7-(i>>3))*z))+(z/2)),n=2} end else do return {[0]=((x+((i%8)*z))+(z/2)),((y+((i>>3)*z))+(z/2)),n=2} end end end local sq sq=function(i,k,a) local p=at(i)
@@ -125,10 +134,14 @@ txt((_s(n(1)).._s(" на дошці")),(X+66),142,17)
 man((-1),(X+26),206)
 txt((_s(n((-1))).._s(" на дошці")),(X+66),206,17)
 if ((not _t(self.res) and not _t(bot)) and _t(_len(self.l[0].taken))) then txt("Треба бити",X,262,17,T.green,"left",true) end
+if (not _t(self.res) and ((self.mode~="net") or _t(net.on))) then btn(X,300,((self.ask=="in") and 210 or 230),38,((self.ask=="in") and "Погодитись на нічию" or "Запропонувати нічию"),function() do return self:offer() end end,{off=(function() local q_=_or(bot,not not _t(self.a)) if not _t(q_) then return (self.ask=="out") end return q_ end)(),on=(self.ask=="in")})
+txt(self.say,X,360,15,T.dim) end
 if ((_t(bot) and not _t(self.res)) and not _t(self.a)) then self.wait=(self.wait-dt)
 if (self.wait<=0) then job(self,function() do return chk:think(self.b,(-1),self.lv) end end,function(m) do return self:play(m) end end) end end
-if (_t(self.res) and not _t(self.a)) then end_((function() if ((self.res=="Нічия") or (self.res=="Друг вийшов")) then return self.res end return (_s("Перемогли ").._s(self.res.toLowerCase())) end)(),((self.res=="Нічия") and "30 ходів дамками без взяття" or (_s("Залишилось шашок: ").._s((n(1)+n((-1)))))),function() do return self:start() end end,"Ще партію",(function() if (self.mode=="pc") then return (self.res=="Білі") end return nil end)()) end end,black=function(self) do return (function() local q_=((self.mode=="net") and net.on) if _t(q_) then return not _t(net.first) end return q_ end)() end end,got=function(self,t) if (t=="on") then do return end end
-if (t=="bye") then if not _t(self.res) then self.res="Друг вийшов" end else self:play(self.l[_n(t)]) end end,cand=function(self) do return _filter(self.l,function(m) do return ((m.from==self.sel) and _every(self.done,function(q,i) do return (m.path[i]==q) end end)) end end) end end,next=function(self) do return _cat(_set(_map(self:cand(),function(m) do return m.path[_len(self.done)] end end))) end end,down=function(self,X,Y) if (((_t(self.res) or _t(self.a)) or ((self.mode=="pc") and (self.t<0))) or ((self.mode=="net") and (not _t(net.on) or (net.first~=(self.t>0))))) then do return end end
+if (_t(self.res) and not _t(self.a)) then end_((function() if ((self.res=="Нічия") or (self.res=="Друг вийшов")) then return self.res end return (_s("Перемогли ").._s(self.res.toLowerCase())) end)(),(function() if (self.res=="Нічия") then return self.why end return (_s("Залишилось шашок: ").._s((n(1)+n((-1))))) end)(),function() do return self:start() end end,"Ще партію",(function() if (self.mode=="pc") then return (self.res=="Білі") end return nil end)()) end end,black=function(self) do return (function() local q_=((self.mode=="net") and net.on) if _t(q_) then return not _t(net.first) end return q_ end)() end end,got=function(self,t) if (t=="on") then do return end end
+if (t=="bye") then if not _t(self.res) then self.res="Друг вийшов" end else if (t=="draw") then self.ask="in"
+self.say="Друг пропонує нічию" else if (t=="draw+") then self.res="Нічия"
+self.why="За згодою" else self:play(self.l[_n(t)]) end end end end,cand=function(self) do return _filter(self.l,function(m) do return ((m.from==self.sel) and _every(self.done,function(q,i) do return (m.path[i]==q) end end)) end end) end end,next=function(self) do return _cat(_set(_map(self:cand(),function(m) do return m.path[_len(self.done)] end end))) end end,down=function(self,X,Y) if (((_t(self.res) or _t(self.a)) or ((self.mode=="pc") and (self.t<0))) or ((self.mode=="net") and (not _t(net.on) or (net.first~=(self.t>0))))) then do return end end
 local f=_floor(((X-30)/66)) local r=_floor(((Y-68)/66))
 if ((((f<0) or (r<0)) or (f>7)) or (r>7)) then do return end end
 if _t(self:black()) then f=(7-f)

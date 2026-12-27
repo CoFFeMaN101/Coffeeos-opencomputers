@@ -88,7 +88,7 @@ q.y=((TY+40)+(R()*320)) end i=i+1 end end
 self.hand=true end
 self.brk=false
 if (_t(foul) or not _t(own)) then self.t=(1-p) end
-self.msg=(_t(foul) and (_s(foul).._s(", биток у руку")) or (_t(own) and "Є! Ще удар" or ""))
+self.msg=(_t(foul) and (_s(foul).._s(", биток у руку")) or (_t(own) and (((g==nil) and (self.grp[p]~=nil)) and (_s((_t(self.grp[p]) and "Твої смугасті" or "Твої цілі")).._s(". Ще удар")) or "Є! Ще удар") or (_t(_len(good)) and "Чужа куля в лузі, хід переходить" or "Не забито, хід переходить")))
 self.run=false
 self.wait=.9 end,ray=function(self,a) local q=self:cue() local u=_cos(a) local w=_sin(a)
 local t=1e9 local b=nil
@@ -170,7 +170,9 @@ local u=(-_cos(a)) local w=(-_sin(a)) local s=(18+(self.pull*90))
 line((q.x+(u*s)),(q.y+(w*s)),(q.x+(u*(s+250))),(q.y+(w*(s+250))),"#4a2e1b",9)
 line((q.x+(u*s)),(q.y+(w*s)),(q.x+(u*(s+150))),(q.y+(w*(s+150))),"#d9ab6b",6)
 line((q.x+(u*s)),(q.y+(w*s)),(q.x+(u*(s+5))),(q.y+(w*(s+5))),"#6fb3e0",6) end end
+local mine=(((not _t(bot) and not _t(self.run)) and not _t(self.res)) and (self.grp[self.t]~=nil)) local left if _t(mine) then left=self:rest(self.t) else left=0 end
 for _,b in _of(self.b) do do circ((b.x+2),(b.y+4),BR_,"#000",.3)
+if ((_t(mine) and _t(b.n)) and (function() if _t(left) then return (self:kind(b.n)==self.grp[self.t]) else return (b.n==8) end end)()) then hoop(b.x,b.y,(BR_+4),T.gold,2.4,.9) end
 self:ball(b.n,b.x,b.y,BR_) end end
 sparks(dt)
 if (self.pull>0) then box(20,150,14,320,T.field,7)

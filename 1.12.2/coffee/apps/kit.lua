@@ -9,6 +9,7 @@ local HELP = 34
 -- ---------------------------------------------------------------- arrays, sets and the like
 local function A(...) local n = select("#", ...) local t = {select(2, ...)} t[0] = (...) t.n = n return t end
 E._list = A
+function E.sfx() end
 function E._t(x) return x and x ~= 0 and x ~= "" and x == x end
 function E._or(a, b) if a and a ~= 0 and a ~= "" and a == a then return a end return b end
 function E._nn(a, b) if a == nil then return b end return a end
@@ -450,4 +451,14 @@ function E.app(name, color)
   end}
 end
 E.cur = function() return cur end
+E.flush = flush
+-- the same without a window, for a game that runs with its player: 0 down, 1 up, 2 moved, 3 wheel, 4 key, 5 key let go
+function E.input(kind, x, y, mods, code)
+  if kind == 0 then E.press(x, y, code)
+  elseif kind == 1 then E.mx, E.my, E.held = x, y, false if cur.up then cur:up(x, y, code) end
+  elseif kind == 2 then E.mx, E.my = x, y if cur.move then cur:move(x, y) end
+  elseif kind == 4 then local n = key(code) if n then local again = E.K[n] E.K[n] = true if cur.key then cur:key(n, again) end end
+  elseif kind == 5 then local n = key(code) if n then E.K[n] = nil end end
+end
+function E.release() E.K, E.held = {}, false end
 return E
