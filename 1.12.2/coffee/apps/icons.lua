@@ -152,6 +152,11 @@ return function(id, x, y, size, tint)
   elseif id == "cards" then
     tile(0x3E9A63, 0x1B5836)
     F(14, 14, 24, 34, 0xE8E4DC, 1, 4) F(26, 18, 24, 34, W, 1, 4) P(0xD63B3B, 1, 38, 25, 46, 35, 38, 45, 30, 35)
+  elseif id == "spider" then
+    tile(0x3C8CA3, 0x174354)
+    F(12, 12, 26, 36, 0xE8E4DC, 1, 4) F(24, 16, 28, 36, W, 1, 4)
+    for i = 0, 3 do local y = 27 + i * 5 L(38, 35, 29, y - 2, 0x23262E, 1.8) L(38, 35, 47, y - 2, 0x23262E, 1.8) end
+    C(38, 37, 5.5, 0x23262E) C(38, 30, 3.5, 0x23262E)
   elseif id == "words" then
     tile(0x57606E, 0x2B3038)
     F(10, 25, 13, 14, 0x3E9E57, 1, 3) F(25.5, 25, 13, 14, 0xC9992E, 1, 3) F(41, 25, 13, 14, 0x3E9E57, 1, 3) for i = 0, 2 do F(10 + i * 15.5, 42, 13, 5, W, 0.35, 2) F(10 + i * 15.5, 17, 13, 5, W, 0.35, 2) end

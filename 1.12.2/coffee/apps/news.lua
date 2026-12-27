@@ -3,6 +3,7 @@ local v, theme = C.v, C.theme
 
 -- icon, name, one line, and what the mod has to know for it; opens by itself once after an update
 local NEW = {
+  {"spider", "Павук", "Новий пасьянс на 1, 2 або 4 масті."},
   {"surge", "Кролик Сьордж", "Нова гра: петлі, труби й вода.", "games"},
   {"cellar", "Підвал", "Плавно, чітко й легше для очей.", "games"},
   {"guard", "Охорона", "У журналі видно, хто пробував відкрити замкнене."},
@@ -15,6 +16,7 @@ local HELLO = {
 }
 -- only what comes with the system itself: blocks and items come with the mod
 local OLD = {
+  {"2.57", "Виправлення шахів і шашок, новий «Підвал»."},
   {"2.56", "Нова зброя в «Підвалі», виправлення «Радіо»."},
   {"2.55", "Плавніші ігри, нічия в шашках, підказки в більярді."},
   {"2.54", "Тринадцять нових ігор, гра з другом."},

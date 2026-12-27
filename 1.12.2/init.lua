@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.57"
+local VERSION = "2.58"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -1840,6 +1840,7 @@ coffee.catalog = {
   maze = {"Лабіринт", "Збери зерна, втечи від жуків"},
   runner = {"Біг", "Стрибай через цукор і ложки"},
   cards = {"Косинка", "Пасьянс на вечір"},
+  spider = {"Павук", "Пасьянс на дві колоди, 1, 2 або 4 масті"},
   words = {"Словко", "Вгадай слово за шість спроб"},
   pong = {"Понг", "Проти компа або удвох"},
   chess = {"Шахи", "Проти комп'ютера або удвох"},
@@ -1861,8 +1862,8 @@ coffee.catalog = {
   piano = {"Піаніно", "Грай і записуй мелодії"},
   convert = {"Конвертер", "Незер, енергія, стаки, час"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake", "surge", "chess", "checkers", "sea", "guns", "hockey", "td", "brick", "space", "race", "farm", "bubble", "sudoku", "pool"}
-coffee.games = {piano = true, paint = true, cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
+coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "spider", "words", "pong", "tetris", "g2048", "mines", "snake", "surge", "chess", "checkers", "sea", "guns", "hockey", "td", "brick", "space", "race", "farm", "bubble", "sudoku", "pool"}
+coffee.games = {piano = true, paint = true, cellar = true, tanks = true, maze = true, runner = true, cards = true, spider = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
 for id in pairs(coffee.plays) do coffee.games[id] = true end
 -- what the mod of the monitor can do; a program that needs more isn't offered
 function coffee.can(name)

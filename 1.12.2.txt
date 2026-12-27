@@ -1,8 +1,6 @@
-version=2.57
+version=2.58
 mod=1.9.0
-news=Підвал: плавно, чітко й легше для очей (з новим модом)
-news=Кролик Сьордж: нова гра (з новим модом)
-news=Охорона: у журналі видно, хто пробував відкрити замкнене
+news=Павук: новий пасьянс на 1, 2 або 4 масті
 file 10281 560d1062 1.12.2/coffee/apps/brick.lua coffee/apps/brick.lua
 file 7561 0a770ffe 1.12.2/coffee/apps/bubble.lua coffee/apps/bubble.lua
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
@@ -26,12 +24,12 @@ file 15833 1ee6cd70 os/coffee/apps/hd_holo.lua coffee/apps/hd_holo.lua
 file 5689 766c57f6 1.12.2/coffee/apps/hockey.lua coffee/apps/hockey.lua
 file 8871 364783ab os/coffee/apps/holo.lua coffee/apps/holo.lua
 file 15980 70871b9b 1.12.2/coffee/apps/home.lua coffee/apps/home.lua
-file 13674 cca3a162 1.12.2/coffee/apps/icons.lua coffee/apps/icons.lua
+file 13968 926a6075 1.12.2/coffee/apps/icons.lua coffee/apps/icons.lua
 file 24151 8de69cbb 1.12.2/coffee/apps/kit.lua coffee/apps/kit.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5526 8673f825 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 5707 fcee8c81 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
@@ -51,6 +49,7 @@ file 22590 6d15ea17 1.12.2/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
 file 20350 05960fc4 1.12.2/coffee/apps/sorter.lua coffee/apps/sorter.lua
 file 10380 eb67be46 1.12.2/coffee/apps/space.lua coffee/apps/space.lua
+file 11553 93d71901 1.12.2/coffee/apps/spider.lua coffee/apps/spider.lua
 file 9123 96e7ee26 os/coffee/apps/stock.lua coffee/apps/stock.lua
 file 2461 4fb16f91 os/coffee/apps/store.lua coffee/apps/store.lua
 file 7895 b5e99b53 1.12.2/coffee/apps/sudoku.lua coffee/apps/sudoku.lua
@@ -66,5 +65,5 @@ file 13483 63160318 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
 file 1184 7896f0f6 1.12.2/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 4 5339e365 1.12.2/coffee/version coffee/version
-file 131221 dafa467a 1.12.2/init.lua init.lua
+file 4 c386fef4 1.12.2/coffee/version coffee/version
+file 131342 8e863582 1.12.2/init.lua init.lua
