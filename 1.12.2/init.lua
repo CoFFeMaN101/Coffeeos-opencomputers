@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.58"
+local VERSION = "2.59"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}

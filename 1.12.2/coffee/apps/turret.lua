@@ -6,7 +6,11 @@ local MODES = {[0] = {"Спить", "Не стріляє"}, {"Моби", "Вор
 
 return {name = "Захист", color = 0xD24B4B, new = function()
   local w = {w = 880, h = 600, least = {800, 540}, every = 1}
-  local function set(id, ...) C.monitor("setTurret", id, ...) C.draw(w) end
+  local function set(id, ...)
+    local ok, why = C.monitor("setTurret", id, ...)
+    if not ok and why then C.notify("Захист", why, "turret") end
+    C.draw(w)
+  end
   local function alarm(...) C.monitor("setAlarm", ...) C.draw(w) end
 
   local function switch(x, y, width, name, on, f)
@@ -166,6 +170,10 @@ return {name = "Захист", color = 0xD24B4B, new = function()
         ry = ry + 25
       end
       return
+    end
+    if t.safe ~= nil and t.wire then
+      switch(cx, ry, cw, "чужі не зламають турель" .. (t.wire > 0 and " і її кабель (" .. t.wire // 1 .. " бл.)" or " і її кабель"), t.safe, function(n) set(t.id, "safe", n) end)
+      ry = ry + 42
     end
     v.text(cx, ry, "Свої", theme.text, 16, "bold")
     v.text(cx + 48, ry + 2, "по них жодна турель не стріляє. Господар свій завжди", theme.dim, 14)

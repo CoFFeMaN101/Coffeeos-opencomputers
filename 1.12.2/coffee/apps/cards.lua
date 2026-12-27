@@ -147,7 +147,13 @@ return {name = "Косинка", color = 0x2C7A4B, new = function()
     for i = 0, n - 1 do card(6, 6 + i * step, l[s[2] + i]) end
     C.draw(w)
   end
-  function w:move(x, y)
+  function w:move(x, y, b)
+    -- no button is down: a card that was only clicked stays where it lies
+    if b == 0 then
+      self.from = nil
+      if self.hand then self:drop() self.sel = nil C.draw(self) end
+      return
+    end
     if not self.from or not self.sel then return end
     if not self.hand then
       if math.abs(x - self.from[1]) + math.abs(y - self.from[2]) < 8 then return end
@@ -182,7 +188,7 @@ return {name = "Косинка", color = 0x2C7A4B, new = function()
   -- or dragged: let go over another place
   function w:up(x, y)
     local held = self.hand
-    if not self.from or not self.sel or not held and math.abs(x - self.from[1]) + math.abs(y - self.from[2]) < 24 then return end
+    if not self.from or not self.sel or not held and math.abs(x - self.from[1]) + math.abs(y - self.from[2]) < 24 then self.from = nil return end
     self:drop()
     local s = self.sel
     -- the middle of the card in the hand tells where it goes, then the mouse
