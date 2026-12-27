@@ -6,8 +6,10 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.52"
+local VERSION = "2.53"
 local W, H, generation
+-- the bottom of the cards on the right; the window that fills the screen, and what ends that
+local cover = {cards = 0}
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
 local LIGHT = {panel = 0xECE8E3, window = 0xF7F4F0, title = 0xE5DFD8, field = 0xFFFFFF, text = 0x2A2624, dim = 0x7A716A, line = 0xCFC7BE, red = 0xD23F37, green = 0x2E9259, blue = 0x2F6FC4, light = true}
@@ -414,8 +416,7 @@ function itemIcon(it, x, y, size)
 end
 
 -- what the cards on the right cover now
-local cardsEnd = 0
-local function covered(c, r) return W >= 900 and 24 + (c - 1) * 116 + 108 > W - 316 and 24 + (r - 1) * 100 < cardsEnd + 6 end
+local function covered(c, r) return W >= 900 and 24 + (c - 1) * 116 + 108 > W - 316 and 24 + (r - 1) * 100 < cover.cards + 6 end
 -- everything gets a cell of its own; what has none, or lies outside, goes to the first free one
 local function arrange()
   local known = {}
@@ -769,9 +770,9 @@ local function drawWidgets(again)
     widgetHits[#widgetHits + 1] = {W - 312, 12 + y, 296, c[2], what = c[1]}
     y = y + c[2] + 12
   end
-  local was = cardsEnd
-  cardsEnd = #L > 0 and y or 0
-  if was ~= cardsEnd and next(icons) then drawDesk() end
+  local was = cover.cards
+  cover.cards = #L > 0 and y or 0
+  if was ~= cover.cards and next(icons) then drawDesk() end
 end
 
 local shownClock, shownPower
@@ -941,7 +942,7 @@ end
 local popLayer
 local function closePopup() if popup then popup = nil v.freeLayer(popLayer) popLayer = nil end end
 function openPopup(x, y, items)
-  if full then unzoom() end
+  if cover.full then cover.off() end
   closePopup()
   local width, h = 160, 12
   for _, i in ipairs(items) do
@@ -1049,11 +1050,10 @@ local function above()
 end
 
 -- a game fills the screen: its window is shown bigger, and nothing in it has to know
-local full
-local function unzoom()
-  local f = full
+function cover.off()
+  local f = cover.full
   if not f then return end
-  full = nil
+  cover.full = nil
   v.freeLayer(f.behind)
   if f.w.layer then
     v.scaleLayer(f.w.layer, 1)
@@ -1062,24 +1062,24 @@ local function unzoom()
   end
 end
 local function zoom(w)
-  if full then unzoom() return end
+  if cover.full then cover.off() return end
   local ok, behind = pcall(v.newLayer, 0, 0, W // 8 + 1, H // 8 + 1)
   if not ok then return end
   v.setLayer(behind)
   v.clear(0x0C0A0E)
   v.scaleLayer(behind, 8)
   local k = math.min(W / w.w, H / w.h, 8)
-  full = {w = w, k = k, x = (W - w.w * k) // 2, y = (H - w.h * k) // 2, behind = behind}
+  cover.full = {w = w, k = k, x = (W - w.w * k) // 2, y = (H - w.h * k) // 2, behind = behind}
   v.setGrip(w.layer, 0, 0, 0, 0, 0, 0, 0, 0)
   v.scaleLayer(w.layer, k)
-  v.moveLayer(w.layer, (full.x - M * k) // 1, (full.y - M * k) // 1)
+  v.moveLayer(w.layer, (cover.full.x - M * k) // 1, (cover.full.y - M * k) // 1)
   v.raiseLayer(w.layer)
 end
 -- from the screen to where the window thinks it is
-local function inFull(x, y) if not full then return x, y end return (x - full.x) / full.k + full.w.x, (y - full.y) / full.k + full.w.y end
+local function inFull(x, y) if not cover.full then return x, y end return (x - cover.full.x) / cover.full.k + cover.full.w.x, (y - cover.full.y) / cover.full.k + cover.full.w.y end
 
 local function raise(w)
-  if full and full.w ~= w then unzoom() end
+  if cover.full and cover.full.w ~= w then cover.off() end
   if focus == w and not w.min then return end
   local old = focus
   focus = w
@@ -1099,7 +1099,7 @@ local function raiseTop()
 end
 
 local function minimize(w)
-  if full then unzoom() end
+  if cover.full then cover.off() end
   w.min = true
   v.showLayer(w.layer, false)
   if focus == w then focus = nil redraw(w) end
@@ -1202,7 +1202,7 @@ end
 
 function close(w)
   if not w.layer then return end
-  if full and full.w == w then unzoom() end
+  if cover.full and cover.full.w == w then cover.off() end
   v.freeLayer(w.layer)
   w.layer = nil
   if w.closed then w:closed() end
@@ -1338,7 +1338,7 @@ function start()
     showLock()
     return true
   end
-  bare, full = false, nil
+  bare, cover.full = false, nil
   drag, resize, menu, menuLayer, popup, popLayer, ghost = nil, nil, nil, nil, nil, nil, nil
   toasts = {}
   for _, w in ipairs(windows) do w.layer = nil end -- those are gone with the old picture
@@ -1527,8 +1527,8 @@ coffee = {
   beep = function(f, d) if #sounds < 4 then sounds[#sounds + 1] = {f, d} end end,
   saveSettings = saveSettings, icon = function(...) return icon(...) end, popup = function(x, y, items) openPopup(x, y, items) end, notify = function(...) notify(...) end,
   -- from a place on a window's layer to the screen
-  at = function(w, x, y) if full and full.w == w then return full.x + (x - M) * full.k, full.y + (y - M) * full.k end return w.x - M + x, w.y - M + y end,
-  zoom = function(w) return full and full.w == w and full.k or 1 end,
+  at = function(w, x, y) if cover.full and cover.full.w == w then return cover.full.x + (x - M) * cover.full.k, cover.full.y + (y - M) * cover.full.k end return w.x - M + x, w.y - M + y end,
+  zoom = function(w) return cover.full and cover.full.w == w and cover.full.k or 1 end,
   ask = function(d) return open(dialog, d) end, field = field,
   size = function() return W, H end,
   title = function(w, t) if w.title ~= t then w.title = t if w.layer then redraw(w) drawBar() end end end,
@@ -1966,9 +1966,9 @@ function on.hd_open() mouseAt = nil end
 
 function on.hd_down(_, x, y, b)
   if mouseAt and mouseAt == focus then focus:down(0, 0, b) return end
-  if full and not popup then
+  if cover.full and not popup then
     local lx, ly = inFull(x, y)
-    local w = full.w
+    local w = cover.full.w
     if not inside(lx, ly, {w.x, w.y, w.w, w.h}) then return end
     x, y = lx, ly
   elseif popup then
@@ -1996,7 +1996,7 @@ function on.hd_down(_, x, y, b)
     closeMenu()
     if inside(x, y - (H - BAR), barHits[1]) then return end
   end
-  if y >= H - BAR and not full then
+  if y >= H - BAR and not cover.full then
     for _, h in ipairs(barHits) do
       if inside(x, y - (H - BAR), h) then
         local w = h.window
@@ -2017,8 +2017,8 @@ function on.hd_down(_, x, y, b)
     end
     return
   end
-  if b == 0 and not full and edge(x, y) then return end
-  local w = full and full.w or under(x, y)
+  if b == 0 and not cover.full and edge(x, y) then return end
+  local w = cover.full and cover.full.w or under(x, y)
   if not w then
     for _, h in ipairs(widgetHits or {}) do
       if inside(x, y, h) then
@@ -2066,7 +2066,7 @@ function on.hd_down(_, x, y, b)
         {"Закрити", function() close(w) end, red = true},
       })
     elseif lastTitle == w and computer.uptime() - lastTime < 0.5 then lastTitle = nil maximize(w)
-    elseif full then lastTitle, lastTime = w, computer.uptime()
+    elseif cover.full then lastTitle, lastTime = w, computer.uptime()
     else
       lastTitle, lastTime = w, computer.uptime()
       drag = {window = w, dx = x - w.x, dy = y - w.y, x = x, y = y}
@@ -2152,7 +2152,7 @@ function on.hd_up(_, x, y, b)
   if focus and focus.up then focus:up(x - focus.x + M, y - focus.y + M, b) end
 end
 function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)}) do if w.web and w:web(id, what, value) then return end end end
-function on.hd_scroll(_, x, y, d) x, y = inFull(x, y) local w = full and full.w or under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
+function on.hd_scroll(_, x, y, d) x, y = inFull(x, y) local w = cover.full and cover.full.w or under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
 function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
 function on.hd_close()
   mouseAt = nil
@@ -2245,7 +2245,7 @@ end
 -- a program that needs another size, kept about where it is
 function coffee.resize(w, width, h)
   if not w.layer then w.w, w.h = width, h return end
-  if full then unzoom() end
+  if cover.full then cover.off() end
   width, h = math.min(width, W - 20), math.min(h, H - BAR - 10)
   local x = math.max(10, math.min(math.floor(w.x + (w.w - width) / 2), W - width - 10))
   local y = math.max(5, math.min(w.y, H - BAR - h - 5))

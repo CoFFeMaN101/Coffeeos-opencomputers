@@ -1,9 +1,6 @@
-version=2.52
+version=2.53
 mod=1.8.2
-news=Робот: більші області, кілька інструментів, ім'я та дорога додому
-news=Захист: покращення роботи турелей
-news=Пристрої: аварійна зупинка реактора та раніші попередження
-news=Радіо: кнопки «далі» й «назад» ідуть каталогом, виправлення
+news=Робочий стіл: виправлення іконок і меню
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 10994 2151ea11 1.12.2/coffee/apps/cards.lua coffee/apps/cards.lua
 file 38987 bd1ec610 1.12.2/coffee/apps/cellar.lua coffee/apps/cellar.lua
@@ -23,7 +20,7 @@ file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5212 e540dcb3 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 4940 b92a4ef8 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
@@ -50,5 +47,5 @@ file 13483 63160318 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
 file 1184 7896f0f6 1.12.2/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 4 235317ea 1.12.2/coffee/version coffee/version
-file 125666 7ee56247 1.12.2/init.lua init.lua
+file 4 5454277c 1.12.2/coffee/version coffee/version
+file 126017 411468c3 1.12.2/init.lua init.lua
