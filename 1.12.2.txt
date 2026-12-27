@@ -1,20 +1,17 @@
-version=2.51
-
-mod=1.8.0
-news=Захист: більша дальність, нічний режим і журнал турелей
-news=Сапер: три складності, рекорди та підказки з поясненням
-news=Файли: кошик, видалене можна повернути
-news=Сортувальник: робота з МЕ-системою
-news=Налаштування: резервна копія на дискету
-news=Редактор: друк картинки за адресою
+version=2.52
+mod=1.8.2
+news=Робот: більші області, кілька інструментів, ім'я та дорога додому
+news=Захист: потужність турелей і вибір зброї
+news=Пристрої: аварійна зупинка реактора та раніші попередження
+news=Радіо: кнопки «далі» й «назад» ідуть каталогом, виправлення
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
 file 10994 2151ea11 1.12.2/coffee/apps/cards.lua coffee/apps/cards.lua
 file 38987 bd1ec610 1.12.2/coffee/apps/cellar.lua coffee/apps/cellar.lua
 file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 6882 f1cbdd94 1.12.2/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
-file 11291 0834eb5a 1.12.2/coffee/apps/drone.lua coffee/apps/drone.lua
-file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
+file 11940 a7885ce7 1.12.2/coffee/apps/drone.lua coffee/apps/drone.lua
+file 39307 81dcc489 1.12.2/coffee/apps/energy.lua coffee/apps/energy.lua
 file 12577 c7296ac5 1.12.2/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
@@ -26,7 +23,7 @@ file 13264 d24f0fe4 os/coffee/apps/icons.lua coffee/apps/icons.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5200 4620ce0e 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 5253 0af4ceaa 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
@@ -35,8 +32,8 @@ file 4433 e6b92c55 1.12.2/coffee/apps/pong.lua coffee/apps/pong.lua
 file 25056 8ce09922 1.12.2/coffee/apps/print3d.lua coffee/apps/print3d.lua
 file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
-file 18952 e8f78bf2 1.12.2/coffee/apps/radio.lua coffee/apps/radio.lua
-file 10968 0858352a 1.12.2/coffee/apps/robot.lua coffee/apps/robot.lua
+file 19929 3bbc638d 1.12.2/coffee/apps/radio.lua coffee/apps/radio.lua
+file 14592 86b51873 1.12.2/coffee/apps/robot.lua coffee/apps/robot.lua
 file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
 file 22590 6d15ea17 1.12.2/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
@@ -49,9 +46,9 @@ file 3095 ae202a78 os/coffee/apps/tasks.lua coffee/apps/tasks.lua
 file 6576 31de4662 os/coffee/apps/term.lua coffee/apps/term.lua
 file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
-file 9753 4e5faa92 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
+file 13483 63160318 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
 file 1184 7896f0f6 1.12.2/coffee/apps/view.lua coffee/apps/view.lua
 file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 5 59060d21 1.12.2/coffee/version coffee/version
-file 125427 b881f4eb 1.12.2/init.lua init.lua
+file 4 235317ea 1.12.2/coffee/version coffee/version
+file 125666 7ee56247 1.12.2/init.lua init.lua

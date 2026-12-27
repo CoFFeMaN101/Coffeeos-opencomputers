@@ -65,7 +65,10 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
       local part = d.max > 0 and d.energy / d.max or 0
       v.fill(x + 18, ry, width - 36, 58, theme.title, 1, 12)
       C.icon("drone", x + 28, ry + 11, 36)
-      v.text(x + 76, ry + 9, C.fit(d.name, width - 330, 16, "bold"), theme.text, 16, "bold")
+      local dn = C.fit(d.name, 230, 16, "bold")
+      v.text(x + 76, ry + 9, dn, theme.text, 16, "bold")
+      -- a pencil: a click on the name gives another one
+      if d.id then local px = x + 86 + v.textWidth(dn, 16, "bold") v.line(px, ry + 23, px + 9, ry + 14, theme.dim, 2) v.line(px - 1, ry + 25, px + 2, ry + 24, theme.dim, 2) end
       local pc = part * 100 // 1
       local way = d.state == 1 and string.format("Повертається додому, лишилось %d м, ще ", (d.left or 0) // 1) .. C.long(d.time or 0)
       if way then
@@ -99,6 +102,12 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
           if not ok then C.notify("Не злетів", no or "Не вийшло", "drone") end
         end) end
       end
+      if d.id then C.hit(w, x + 72, ry + 4, 260, 26, function()
+        C.ask {title = "Дрон", text = "Як його назвати?", input = d.name, done = function(n)
+          if n:find("%S") and not C.monitor("nameDrone", tostring(d.id // 1), n) then C.notify("Не вийшло", "Потрібен новіший мод Coffee PC", "drone") end
+          C.draw(w)
+        end}
+      end) end
       ry = ry + 66
     end
     local hy = y + height - 100

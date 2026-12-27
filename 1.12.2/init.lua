@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.51"
+local VERSION = "2.52"
 local W, H, generation
 local theme = {}
 local DARK = {panel = 0x1C1A1E, window = 0x26242A, title = 0x322F37, field = 0x1A191D, text = 0xF1ECE6, dim = 0xA59D96, line = 0x45404A, red = 0xE5534B, green = 0x4FB477, blue = 0x4C8DDE, light = false}
@@ -2193,7 +2193,7 @@ function on.hd_devices()
   notify("Нові пристрої", coffee.has(id) and "Дивись у програмі " .. name or "Натисни, щоб встановити " .. name, id)
 end
 function on.motion(...) if coffee.motion then coffee.motion(...) end end
-function on.hd_alarm(_, id, name, what, value, who)
+function on.hd_alarm(_, id, name, what, value, who, left)
   if what == "guest" then notify(who .. " поруч", name .. ", за " .. math.floor(value + 0.5) .. " блоків", "guard") beep(900, 0.1) beep(700, 0.15) return
   elseif what == "chest" then notify("Відкрили: " .. name, who, "guard") beep(700, 0.1) return
   elseif what == "rods" then notify("Стрижні закінчуються", name .. ": ще " .. long(value), "energy", id) beep(500, 0.2) return
@@ -2204,7 +2204,8 @@ function on.hd_alarm(_, id, name, what, value, who)
   elseif what == "ammo" then notify(name .. ": закінчуються набої", value < 1 and "Стріляти вже нічим" or "Лишилось пострілів: " .. value // 1, "turret") beep(600, 0.15) beep(450, 0.2) return
   elseif what == "robot" then notify("Робот " .. name, who, "robot") beep(900, 0.1) beep(1200, 0.15) return
   elseif what == "made" then notify("Черга готова", name .. ": " .. who, "energy", id) beep(900, 0.1) beep(1200, 0.15) return
-  elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%", "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return
+  elseif what == "part" then notify("Компонент перегрівається", name .. ": " .. who .. ", " .. math.floor(value * 100) .. "%" .. (left and left ~= "" and ", згорить через " .. left .. " с" or ""), "energy", id) for _ = 1, 2 do beep(1500, 0.15) end return
+  elseif what == "stop" then notify("Аварійна зупинка", name .. ": " .. who, "energy", id) for _ = 1, 4 do beep(1900, 0.12) end return
   elseif what == "norods" then notify("Реактор без стрижнів", name, "energy", id) beep(300, 0.3) return end
   local p = math.floor(value * 100)
   if what == "hot" then notify("Реактор перегрівається!", name .. ": нагрів " .. p .. "%", "energy") for _ = 1, 3 do beep(1800, 0.15) end

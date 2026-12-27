@@ -1,7 +1,6 @@
 local C = ...
 local v, theme, fs = C.v, C.theme, C.fs
 local FILE = "coffee/radio.txt"
-local first = C.stations
 
 return {name = "Радіо", color = 0xC94F8D, new = function()
   local w = {w = 480, h = 640, fixed = true, every = 1, top = 0, at = 1}
@@ -13,7 +12,7 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
     local ok, why = fs.write(fs.home(), FILE, "all\n" .. table.concat(l, "\n"))
     if not ok then C.message("Не збереглося", why) end
   end
-  local function restore() for _, s in ipairs(first) do list[#list + 1] = {s[1], s[2]} end end
+  local function restore() for _, s in ipairs(C.stations or {}) do list[#list + 1] = {s[1], s[2]} end end
   do
     local text = fs.read(fs.home(), FILE)
     for l in (text or ""):gmatch("[^\n]+") do local n, u = l:match("^(.-)\t(.+)$") if u then list[#list + 1] = {n, u} end end
@@ -25,7 +24,8 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
   local function stop() if w.id then pcall(v.webClose, w.id) end w.id, w.live, w.since = nil, nil, nil end
   local function volume() if w.id then v.webDo(w.id, "volume", tostring(loud / 100)) end end
   -- guest: a station of the catalogue that is only listened to
-  local guest, catalog
+  -- near: the part of the catalogue it was picked from, where back and next go
+  local guest, catalog, near
   local function now() return guest or list[w.at] end
   local function play(i, q)
     stop()
@@ -39,7 +39,18 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
     volume()
   end
   local function toggle() if w.id then stop() else play(w.at, guest) end C.draw(w) if catalog then C.draw(catalog) end end
-  local function step(d) guest = nil if w.id then play(w.at + d) elseif #list > 0 then w.at = (w.at + d - 1) % #list + 1 end C.draw(w) end
+  -- through the list that the station has come from: the catalogue or the own one
+  local function step(d)
+    if guest and near and #near > 0 then
+      local at = d > 0 and 0 or 1
+      for i, q in ipairs(near) do if q[2] == guest[2] then at = i end end
+      local q = near[(at + d - 1) % #near + 1]
+      if w.id or w.fail then play(1, q) else guest = q end
+      if catalog then C.draw(catalog) end
+    elseif w.id or w.fail then guest = nil play(w.at + d)
+    elseif #list > 0 then guest = nil w.at = (w.at + d - 1) % #list + 1 end
+    C.draw(w)
+  end
   local function setLoud(n) loud = math.floor(math.max(0, math.min(100, n)) + 0.5) volume() C.draw(w) end
   local function keep() if tostring(loud) ~= C.settings.radio then C.settings.radio = tostring(loud) C.saveSettings() end end
 
@@ -104,6 +115,17 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
     local opened, words = {}, ""
     local unicode = unicode
     local function has(u) for _, s in ipairs(list) do if s[2] == u then return true end end end
+    -- the stations of the tab, or those of them that were looked for, with no regard to what is folded
+    local function around()
+      local l, ws = {}, {}
+      for q in unicode.lower(words):gmatch("%S+") do ws[#ws + 1] = q end
+      for _, g in ipairs(tabs and tabs[tab] or {}) do for _, q in ipairs(g) do
+        local fits = true
+        for _, x in ipairs(ws) do if not q.find:find(x, 1, true) then fits = false break end end
+        if fits then l[#l + 1] = {q[1], q[2]} end
+      end end
+      return l
+    end
     -- what is seen: the groups of the tab, long tabs folded; or everything with the words that are looked for
     local function look()
       rows = {}
@@ -200,7 +222,7 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
           local mw = v.textWidth(more, 13)
           v.text(x + 54, ry + 8, C.fit(q[1], width - 150 - mw, 16), theme.text, 16)
           v.text(x + width - 74 - mw, ry + 10, more, on and theme.text or theme.dim, 13)
-          C.hit(self, x + 14, ry, width - 80, H - 5, function() if on and w.id then stop() else play(1, {q[1], q[2]}) end C.draw(w) C.draw(self) end)
+          C.hit(self, x + 14, ry, width - 80, H - 5, function() if on and w.id then stop() else near = around() play(1, {q[1], q[2]}) end C.draw(w) C.draw(self) end)
           local mx, my = x + width - 40, ry + 17
           if mine then v.line(mx - 7, my, mx - 2, my + 6, theme.accent2, 3) v.line(mx - 2, my + 6, mx + 8, my - 6, theme.accent2, 3)
           else v.fill(mx - 7, my - 1, 15, 3, theme.text) v.fill(mx - 1, my - 7, 3, 15, theme.text) end
@@ -208,7 +230,6 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
             if mine then return end
             list[#list + 1] = {q[1], q[2]}
             save()
-            if on then guest = nil w.at = #list end
             C.draw(w) C.draw(self)
           end)
         end

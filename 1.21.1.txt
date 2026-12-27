@@ -14,7 +14,7 @@ file 1847 747b9e56 os/coffee/apps/center.lua coffee/apps/center.lua
 file 6896 32e8882e 1.21.1/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
 file 8804 0b676fc3 1.21.1/coffee/apps/drone.lua coffee/apps/drone.lua
-file 38466 76b3b830 os/coffee/apps/energy.lua coffee/apps/energy.lua
+file 38466 76b3b830 1.21.1/coffee/apps/energy.lua coffee/apps/energy.lua
 file 10006 62949c14 1.21.1/coffee/apps/files.lua coffee/apps/files.lua
 file 3560 79d1bd0c os/coffee/apps/g2048.lua coffee/apps/g2048.lua
 file 9064 72b15f4e os/coffee/apps/geo.lua coffee/apps/geo.lua
