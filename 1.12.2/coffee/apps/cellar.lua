@@ -306,7 +306,7 @@ return {name = "Підвал", color = 0x7A2E2E, new = function()
     local g = GUNS[self.gun]
     local walk = (self.walk or 0) * 0.42
     local swing = self.gun == 1 and self.kick or 0
-    local gx, gy = ox + FW / 2 + (math.sin(walk) * 5 // 1 - swing * 6) * K, oy + VH + ((math.abs(math.cos(walk)) * 4 + (self.gun == 1 and 0 or self.kick) + (self.raise or 0) * 8) // 1) * K
+    local gx, gy = ox + FW / 2 + ((C.near and math.sin(walk) * 2.5 or math.sin(walk) * 5 // 1) - swing * 6) * K, oy + VH + ((math.abs(math.cos(walk)) * (C.near and 2 or 4) + (self.gun == 1 and 0 or self.kick) + (self.raise or 0) * 8) // (C.near and 0.4 or 1) * (C.near and 0.4 or 1)) * K
     if self.flash > 0 and g.flash then v.circle(gx, gy - g.flash * K, 46, 0xFFB84A) v.circle(gx, gy - (g.flash - 2) * K, 27, 0xFFF6D8) end
     for _, r in ipairs(g) do v.fill(gx + r[1] * K, gy + r[2] * K, r[3] * K, r[4] * K, r[5]) end
     if self.gun ~= 1 then v.fill(ox + FW / 2 - 2, oy + VH / 2 - 2, 4, 4, 0xFFFFFF, 0.65) end
@@ -624,12 +624,14 @@ return {name = "Підвал", color = 0x7A2E2E, new = function()
   function w:keyup(k) self.held[k] = nil end
   function w:release() if self.layer and not self.min and self:catches() then self.stop = true C.draw(self) end self.held = {} mouse, turn, self.mouseFire = nil, 0, nil end
   function w:catches() return self.go and not self.over and not self.done and not self.stop end
-  function w:turned(x) mouse = nil turn = turn + x end
+  -- where it runs with its player, the head turns at once and not with the next step
+  local function look(x) if C.near then w.a = w.a + x C.near(x) else turn = turn + x end end
+  function w:turned(x) mouse = nil look(x) end
   function w:down(x, y, b)
     if b == 0 and not self.over and not self.done and (self.stop or not self.go) then self.go, self.stop = true, false C.draw(self) return end
     if b == 0 then mouse = x self.mouseFire = true self:shoot() end end
   function w:up() self.mouseFire = nil end
-  function w:move(x) if mouse then turn = turn + (x - mouse) * 0.006 end mouse = x end
+  function w:move(x) if mouse then look((x - mouse) * 0.006) end mouse = x end
   w:new()
   return w
 end}

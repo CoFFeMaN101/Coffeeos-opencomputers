@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.56"
+local VERSION = "2.57"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -1749,6 +1749,19 @@ function coffee.kit(id)
 end
 
 local function loadApp(disk, name, id)
+  -- the cellar has always been here, and runs with its player where the mod can do it
+  if id == "cellar" and v.games then
+    for _, n in ipairs(v.games()) do if n == id then
+      local a = {name = coffee.catalog[id][1], color = 0x7A2E2E, id = id}
+      function a.new()
+        local f, why = load(fs.read(computer.getBootAddress(), "coffee/apps/play.lua") or "error('no play.lua', 0)", "=play")
+        if not f then error(why, 0) end
+        return f(coffee, id, a.name, fs.read(computer.getBootAddress(), "coffee/apps/cellar.lua") or "")
+      end
+      apps[#apps + 1] = a
+      return a
+    end end
+  end
   if coffee.plays[id] then
     local a = {name = coffee.plays[id][1], color = coffee.plays[id][2], id = id}
     function a.new()
