@@ -50,13 +50,52 @@ local COLORS = {a = "жовтий", b = "синій", c = "червоний"}
 local GUNS = {
   {name = "Ложка", cost = 0, wait = 8, reach = 1.3, pellets = 1, power = 3, spread = 0, beep = 240, flash = false,
     {-4, -58, 8, 60, 0x9AA0AC}, {-3, -58, 3, 60, 0xD4D8E0}, {-13, -92, 26, 36, 0x9AA0AC}, {-10, -89, 20, 30, 0xC8CCD6}, {-8, -87, 7, 20, 0xF2F4F8}, {-10, -20, 20, 26, 0xD99A78}, {-10, -13, 20, 2, 0xA86A4C}, {-10, -5, 20, 2, 0xA86A4C}},
-  {name = "Дробокавомолка", cost = 2, wait = 13, reach = 30, pellets = 7, power = 1, spread = 0.12, beep = 110, flash = 66,
-    {-26, -20, 52, 24, 0x4A2C1A}, {-23, -20, 46, 3, 0x7A4A2C}, {-26, -8, 52, 2, 0x331C10}, {-15, -60, 13, 42, 0x5C5A62}, {2, -60, 13, 42, 0x5C5A62}, {-13, -60, 3, 42, 0xA3A0AA}, {4, -60, 3, 42, 0xA3A0AA}, {-5, -60, 3, 42, 0x35333A}, {12, -60, 3, 42, 0x35333A}, {-16, -62, 15, 5, 0x7D7A86}, {1, -62, 15, 5, 0x7D7A86}, {-12, -61, 7, 3, 0x0C0A0C}, {5, -61, 7, 3, 0x0C0A0C}, {-18, -32, 36, 5, 0xC98B3C}, {-18, -32, 36, 1, 0xFFD58A}, {-34, -14, 14, 20, 0xD99A78}, {20, -14, 14, 20, 0xD99A78}, {-34, -6, 14, 2, 0xA86A4C}, {20, -6, 14, 2, 0xA86A4C}},
-  {name = "Автомолка", cost = 1, wait = 3, reach = 30, pellets = 1, power = 1.4, spread = 0.035, beep = 180, flash = 62,
-    {-17, -34, 34, 38, 0x6E1F1A}, {-17, -34, 34, 3, 0xB8433A}, {-13, -28, 26, 12, 0x2A1412}, {-10, -26, 6, 3, 0xFFD23C}, {-2, -26, 6, 3, 0x7BE07B}, {-6, -58, 12, 26, 0x6A6872}, {-4, -58, 3, 26, 0xB4B2BC}, {-8, -60, 16, 5, 0x8C8A96}, {-3, -60, 6, 3, 0x0C0A0C}, {-22, -46, 8, 22, 0xC98B3C}, {-22, -46, 3, 22, 0xFFD58A}, {-30, -14, 14, 20, 0xD99A78}, {16, -14, 14, 20, 0xD99A78}, {-30, -6, 14, 2, 0xA86A4C}, {16, -6, 14, 2, 0xA86A4C}},
-  {name = "Турка-гармата", cost = 5, wait = 18, throws = true, beep = 80, flash = 64,
-    {-24, -30, 48, 34, 0xA85A1E}, {-24, -30, 48, 3, 0xF0A860}, {-20, -44, 40, 16, 0xC9772C}, {-16, -56, 32, 14, 0xD98A3C}, {-20, -62, 40, 7, 0xF0A860}, {-14, -61, 28, 4, 0x1E0E08}, {-20, -44, 5, 40, 0xE89A4C}, {14, -44, 6, 40, 0x7A4418}, {-24, -18, 48, 2, 0x7A4418}, {-36, -14, 14, 20, 0xD99A78}, {22, -14, 14, 20, 0xD99A78}, {-36, -6, 14, 2, 0xA86A4C}, {22, -6, 14, 2, 0xA86A4C}},
+  {name = "Дробокавомолка", cost = 2, wait = 13, reach = 30, pellets = 7, power = 1, spread = 0.12, beep = 110, flash = 52},
+  {name = "Автомолка", cost = 1, wait = 3, reach = 30, pellets = 1, power = 1.4, spread = 0.035, beep = 180, flash = 52},
+  {name = "Турка-гармата", cost = 5, wait = 18, throws = true, beep = 80, flash = 50},
 }
+-- a thing that points away from the eye: wide and near at the bottom, narrow and far at the top, in steps like all the rest
+local function away(g, l0, r0, y0, l1, r1, y1, steps, color)
+  for i = 0, steps - 1 do
+    local k = (i + 0.5) / steps
+    -- what is far looks shorter
+    k = k * 1.35 / (1 + 0.35 * k)
+    local a, b = math.floor(y0 + (y1 - y0) * i / steps + 0.5), math.floor(y0 + (y1 - y0) * (i + 1) / steps + 0.5)
+    local l, r = math.floor(l0 + (l1 - l0) * k + 0.5), math.floor(r0 + (r1 - r0) * k + 0.5)
+    g[#g + 1] = {l, b, math.max(1, r - l), a - b, color}
+  end
+end
+local function some(g, ...) for _, r in ipairs {...} do g[#g + 1] = r end end
+local function hands(g, x)
+  some(g, {-x - 13, -13, 15, 19, 0xD99A78}, {-x - 11, -15, 11, 2, 0xE8B090}, {-x - 13, -7, 15, 2, 0xA86A4C}, {x - 2, -13, 15, 19, 0xD99A78}, {x, -15, 11, 2, 0xE8B090}, {x - 2, -7, 15, 2, 0xA86A4C})
+end
+do
+  -- two barrels that meet in the distance, seen from above and behind
+  local g = GUNS[2]
+  for q = -1, 1, 2 do
+    local function strip(a, b, c, d, color) if q < 0 then away(g, -b, -a, -16, -d, -c, -49, 7, color) else away(g, a, b, -16, c, d, -49, 7, color) end end
+    strip(1, 17, 0, 6, 0x5C5A62)
+    if q < 0 then strip(12, 15, 4, 5, 0x35333A) strip(4, 8, 1, 3, 0xA3A0AA) else strip(14, 17, 5, 6, 0x35333A) strip(5, 9, 2, 3, 0xA3A0AA) end
+  end
+  away(g, -1, 1, -16, 0, 1, -49, 4, 0x24222A)
+  some(g, {-7, -50, 14, 2, 0x7D7A86}, {-1, -53, 2, 4, 0xFFD58A}, {-12, -34, 24, 4, 0xC98B3C}, {-12, -34, 24, 1, 0xFFD58A})
+  away(g, -28, 28, 4, -19, 19, -19, 4, 0x4A2C1A) some(g, {-19, -21, 38, 3, 0x7A4A2C}, {-3, -19, 6, 9, 0x7D7A86}, {-23, -6, 46, 2, 0x331C10})
+  hands(g, 25)
+  -- one barrel on a box with lamps, the beans in a tin at the side
+  g = GUNS[3]
+  away(g, -9, 9, -30, -4, 4, -49, 5, 0x6A6872) away(g, -6, -2, -30, -2, 0, -49, 5, 0xB4B2BC) away(g, 5, 9, -30, 2, 4, -49, 5, 0x3C3A44)
+  some(g, {-5, -51, 10, 3, 0x8C8A96}, {-1, -54, 2, 3, 0xFFD58A})
+  away(g, -30, -18, -16, -21, -13, -38, 4, 0xC98B3C) away(g, -30, -26, -16, -21, -18, -38, 4, 0xFFD58A)
+  away(g, -26, 26, 4, -15, 15, -34, 6, 0x6E1F1A) some(g, {-15, -36, 30, 3, 0xB8433A}, {-13, -28, 26, 11, 0x2A1412}, {-10, -25, 6, 3, 0xFFD23C}, {-2, -25, 6, 3, 0x7BE07B}, {6, -25, 4, 3, 0xD8483A})
+  hands(g, 24)
+  -- the coffee pot lies on its side, its mouth away from us
+  g = GUNS[4]
+  away(g, -19, 19, -26, -10, 10, -46, 5, 0xC9772C) away(g, -15, -9, -26, -8, -4, -46, 5, 0xF0A860) away(g, 13, 19, -26, 6, 10, -46, 5, 0x7A4418)
+  some(g, {-14, -50, 28, 5, 0xD98A3C}, {-14, -50, 28, 1, 0xFFD0A0})
+  away(g, -29, 29, 4, -21, 21, -27, 5, 0xA85A1E) away(g, -23, -14, 4, -17, -10, -27, 5, 0xE89A4C) away(g, 20, 29, 4, 14, 21, -27, 5, 0x7A4418)
+  some(g, {-21, -29, 42, 3, 0xF0A860}, {-26, -11, 52, 2, 0x7A4418})
+  hands(g, 28)
+end
 
 -- numbers of the panel
 local DIGITS = {["0"] = "757", ["-"] = ""}

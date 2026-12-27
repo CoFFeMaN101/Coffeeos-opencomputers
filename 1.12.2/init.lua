@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.55"
+local VERSION = "2.56"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -1739,6 +1739,7 @@ coffee.plays = {
   chess = {"Шахи", 0x8C5F3B}, checkers = {"Шашки", 0xA83E30}, sea = {"Морський бій", 0x2F6CA8}, guns = {"Артилерія", 0x5C8FB0, true}, hockey = {"Аерохокей", 0x8FB6CF, true},
   td = {"Оборона бази", 0x4F8146, true}, brick = {"Арканоїд", 0x5A3A86, true}, space = {"Космос", 0x332B5E, true}, race = {"Гонки", 0xB8604A, true}, farm = {"Кавова ферма", 0x7A5A34, true},
   bubble = {"Кульки", 0x4A86A8, true}, sudoku = {"Судоку", 0xC79A63}, pool = {"Більярд", 0x236B4E, true},
+  surge = {"Кролик Сьордж", 0x2E9BD6, true},
 }
 -- what they stand on
 function coffee.kit(id)
@@ -1841,12 +1842,13 @@ coffee.catalog = {
   bubble = {"Кульки", "Три однакові зникають"},
   sudoku = {"Судоку", "Підказка пояснює кожен хід"},
   pool = {"Більярд", "Вісімка проти комп'ютера або удвох"},
+  surge = {"Кролик Сьордж", "Платформер на швидкість: петлі, труби, вода"},
   clock = {"Годинник", "Таймер, секундомір і будильник"},
   tasks = {"Диспетчер", "Пам'ять, вікна й робота у фоні"},
   piano = {"Піаніно", "Грай і записуй мелодії"},
   convert = {"Конвертер", "Незер, енергія, стаки, час"},
 }
-coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake", "chess", "checkers", "sea", "guns", "hockey", "td", "brick", "space", "race", "farm", "bubble", "sudoku", "pool"}
+coffee.shelf = {"web", "energy", "stock", "home", "turret", "robot", "sorter", "geo", "holo", "radar", "drone", "guard", "notes", "todo", "paint", "calc", "radio", "printer", "print3d", "clock", "convert", "tasks", "piano", "cellar", "tanks", "maze", "runner", "cards", "words", "pong", "tetris", "g2048", "mines", "snake", "surge", "chess", "checkers", "sea", "guns", "hockey", "td", "brick", "space", "race", "farm", "bubble", "sudoku", "pool"}
 coffee.games = {piano = true, paint = true, cellar = true, tanks = true, maze = true, runner = true, cards = true, words = true, pong = true, tetris = true, g2048 = true, mines = true, snake = true}
 for id in pairs(coffee.plays) do coffee.games[id] = true end
 -- what the mod of the monitor can do; a program that needs more isn't offered
@@ -1857,7 +1859,7 @@ function coffee.can(name)
 end
 do
   local NEEDS = {turret = "getTurrets", robot = "getRobots", drone = "getDrones", cellar = "view", tanks = "pixels"}
-  for id in pairs(coffee.plays) do NEEDS[id] = "scene" end
+  for id in pairs(coffee.plays) do NEEDS[id] = "scene" end NEEDS.surge = "games"
   for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
 end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end

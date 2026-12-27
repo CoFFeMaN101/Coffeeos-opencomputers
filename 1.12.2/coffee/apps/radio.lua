@@ -63,7 +63,7 @@ return {name = "Радіо", color = 0xC94F8D, new = function()
   function w:web(id, what, value)
     if id ~= self.id then return false end
     if what == "gone" then stop() self.fail = "Браузер закрився" C.draw(self)
-    elseif what == "sound" then self.live = value ~= "" if self.live then self.fail = nil end C.draw(self)
+    elseif what == "sound" then self.live = value ~= "" if self.live then self.fail = nil volume() end C.draw(self)
     elseif what == "title" then self.song = value ~= "" and value or nil C.draw(self)
     elseif what == "error" then stop() self.fail = value C.draw(self) end
     if self.min then C.bar() end

@@ -47,9 +47,11 @@ local function give(what, s)
   end
 end
 local function files()
+  if id ~= "surge" then
   give("boot", BOOT)
   give("kit", fs.read(computer.getBootAddress(), "coffee/apps/kit.lua") or "")
   give("game", text)
+  end
   give("user", w.host ~= "" and w.host or "?")
   for f in pairs(fs.names and fs.names("coffee/play") or {}) do
     if f:sub(1, #id + 1) == id .. "-" then local s = fs.read(fs.home(), "coffee/play/" .. f) if s then give("f:coffee/play/" .. f, s) end end
