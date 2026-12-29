@@ -1,6 +1,7 @@
-version=2.59
+version=2.60
 mod=1.9.0
-news=Косинка й Павук: карти більше не чіпляються до курсора
+news=Браузер: вибір вбудованого браузера
+news=Робот: вивантаження у скриню
 file 10281 560d1062 1.12.2/coffee/apps/brick.lua coffee/apps/brick.lua
 file 7561 0a770ffe 1.12.2/coffee/apps/bubble.lua coffee/apps/bubble.lua
 file 3093 c41585cd os/coffee/apps/calc.lua coffee/apps/calc.lua
@@ -11,7 +12,7 @@ file 12316 35fcd7af 1.12.2/coffee/apps/checkers.lua coffee/apps/checkers.lua
 file 14018 d2e888ba 1.12.2/coffee/apps/chess.lua coffee/apps/chess.lua
 file 6882 f1cbdd94 1.12.2/coffee/apps/clock.lua coffee/apps/clock.lua
 file 3425 460d02ae os/coffee/apps/convert.lua coffee/apps/convert.lua
-file 11940 a7885ce7 1.12.2/coffee/apps/drone.lua coffee/apps/drone.lua
+file 12831 be16a067 1.12.2/coffee/apps/drone.lua coffee/apps/drone.lua
 file 39307 81dcc489 1.12.2/coffee/apps/energy.lua coffee/apps/energy.lua
 file 6820 69cd4b15 1.12.2/coffee/apps/farm.lua coffee/apps/farm.lua
 file 12577 c7296ac5 1.12.2/coffee/apps/files.lua coffee/apps/files.lua
@@ -29,7 +30,7 @@ file 24151 8de69cbb 1.12.2/coffee/apps/kit.lua coffee/apps/kit.lua
 file 53639 e2776704 1.12.2/coffee/apps/maker.lua coffee/apps/maker.lua
 file 16166 b13a5580 os/coffee/apps/maze.lua coffee/apps/maze.lua
 file 12263 061b604a 1.12.2/coffee/apps/mines.lua coffee/apps/mines.lua
-file 5467 e94fd8db 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
+file 5628 55fea6e2 1.12.2/coffee/apps/news.lua coffee/apps/news.lua
 file 8081 bcd20c4a os/coffee/apps/notes.lua coffee/apps/notes.lua
 file 38924 41ec3367 1.12.2/coffee/apps/page.lua coffee/apps/page.lua
 file 4383 3d09c814 1.12.2/coffee/apps/paint.lua coffee/apps/paint.lua
@@ -42,10 +43,10 @@ file 15289 663677f6 os/coffee/apps/printer.lua coffee/apps/printer.lua
 file 10787 a76dba21 1.12.2/coffee/apps/race.lua coffee/apps/race.lua
 file 3316 e851b572 os/coffee/apps/radar.lua coffee/apps/radar.lua
 file 19938 5cc926ae 1.12.2/coffee/apps/radio.lua coffee/apps/radio.lua
-file 14592 86b51873 1.12.2/coffee/apps/robot.lua coffee/apps/robot.lua
+file 15322 342b641c 1.12.2/coffee/apps/robot.lua coffee/apps/robot.lua
 file 8205 98bd2dff os/coffee/apps/runner.lua coffee/apps/runner.lua
 file 29223 d062dd12 1.12.2/coffee/apps/sea.lua coffee/apps/sea.lua
-file 22590 6d15ea17 1.12.2/coffee/apps/settings.lua coffee/apps/settings.lua
+file 22725 a44152e0 1.12.2/coffee/apps/settings.lua coffee/apps/settings.lua
 file 4303 55a7db46 os/coffee/apps/snake.lua coffee/apps/snake.lua
 file 20350 05960fc4 1.12.2/coffee/apps/sorter.lua coffee/apps/sorter.lua
 file 10380 eb67be46 1.12.2/coffee/apps/space.lua coffee/apps/space.lua
@@ -63,7 +64,7 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 13863 c33c8b30 1.12.2/coffee/apps/turret.lua coffee/apps/turret.lua
 file 1184 7896f0f6 1.12.2/coffee/apps/view.lua coffee/apps/view.lua
-file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
+file 16308 4ac34351 1.12.2/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
-file 4 b481ce62 1.12.2/coffee/version coffee/version
-file 131342 c5537d07 1.12.2/init.lua init.lua
+file 4 e6702505 1.12.2/coffee/version coffee/version
+file 132399 f70df9b7 1.12.2/init.lua init.lua

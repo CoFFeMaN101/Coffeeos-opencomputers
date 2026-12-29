@@ -168,7 +168,9 @@ return {name = "Налаштування", color = 0x5B6472, new = function(firs
     if b and b.who ~= who then b = nil end
     v.text(x, y, "Браузер на твоєму комп'ютері", theme.text, 16)
     v.text(x, y + 22, b and b.now == "" and "Не знайдено ні Edge, ні Chrome" or "Через нього працюють сайти й радіо. Входи на сайти в кожного свої", theme.dim, 13)
-    for i, t in ipairs {{"edge", "Edge"}, {"chrome", "Chrome"}} do
+    local kinds = {{"edge", "Edge"}, {"chrome", "Chrome"}}
+    if b and ("," .. b.all .. ","):find(",own,", 1, true) then kinds[3] = {"own", "Вбудований"} end
+    for i, t in ipairs(kinds) do
       local bx, have, on = x + (i - 1) * 130, b and ("," .. b.all .. ","):find("," .. t[1] .. ",", 1, true), b and b.now == t[1]
       v.fill(bx, y + 46, 120, 36, on and theme.accent or theme.title, have and 1 or 0.4, 10)
       C.middle(bx, y + 46, 120, 36, t[2], on and 0xFFFFFF or have and theme.text or theme.dim, 16, "bold")

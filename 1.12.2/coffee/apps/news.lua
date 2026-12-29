@@ -3,7 +3,8 @@ local v, theme = C.v, C.theme
 
 -- icon, name, one line, and what the mod has to know for it; opens by itself once after an update
 local NEW = {
-  {"cards", "Косинка й Павук", "Карти більше не чіпляються до курсора."},
+  {"web", "Браузер", "Вибір вбудованого браузера."},
+  {"robot", "Робот", "Вивантаження речей у скриню за кнопкою.", "unloadRobot"},
 }
 local HELLO = {
   {"store", "Магазин", "Програми та ігри на будь-який смак."},
@@ -13,6 +14,7 @@ local HELLO = {
 }
 -- only what comes with the system itself: blocks and items come with the mod
 local OLD = {
+  {"2.59", "Виправлення «Косинки» й «Павука»."},
   {"2.58", "Новий пасьянс «Павук»."},
   {"2.57", "Виправлення шахів і шашок, новий «Підвал»."},
   {"2.56", "Нова зброя в «Підвалі», виправлення «Радіо»."},

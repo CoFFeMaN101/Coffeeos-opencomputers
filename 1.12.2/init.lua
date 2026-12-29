@@ -6,7 +6,7 @@ if not card then error("CoffeeOS needs an HD graphics card and an HD monitor", 0
 local v = component.proxy(card)
 local invoke = component.invoke
 
-local VERSION = "2.59"
+local VERSION = "2.60"
 local W, H, generation
 -- the bottom of the cards on the right; the window that fills the screen, and what ends that
 local cover = {cards = 0}
@@ -1877,10 +1877,12 @@ do
   for i = #coffee.shelf, 1, -1 do local n = NEEDS[coffee.shelf[i]] if n and not coffee.can(n) then table.remove(coffee.shelf, i) end end
 end
 function coffee.has(id) return ("," .. settings.apps .. ","):find("," .. id .. ",", 1, true) ~= nil end
+-- started from a floppy that somebody has taken out since
+function coffee.lost() local ok, t = pcall(component.type, computer.getBootAddress()) return not (ok and t) end
 function coffee.install(id)
   if byId(id) or not coffee.catalog[id] then return true end
   local a, why = loadApp(computer.getBootAddress(), "coffee/apps/" .. coffee.file(id) .. ".lua", id)
-  if not a then return false, why end
+  if not a then return false, coffee.lost() and "Диск або дискету, з якої запущено CoffeeOS, від'єднано. Поверни її або перезапусти комп'ютер" or why end
   if not coffee.has(id) then settings.apps = settings.apps == "" and id or settings.apps .. "," .. id end
   local ok, e = saveSettings()
   changed()
@@ -2242,6 +2244,17 @@ end
 function on.hd_web(_, id, what, value) for _, w in ipairs({table.unpack(windows)}) do if w.web and w:web(id, what, value) then return end end end
 function on.hd_scroll(_, x, y, d) x, y = inFull(x, y) local w = cover.full and cover.full.w or under(x, y) if w and w.scroll then w:scroll(d, x - w.x + M, y - w.y + M) end end
 function on.hd_post(_, from, text) if from ~= v.address then for _, w in ipairs({table.unpack(windows)}) do if w.post then w:post(from, text) end end end end
+-- a pilot has changed something in the air: the computer remembers it for the next flight
+function on.hd_drone(_, user, kv)
+  local k, n = tostring(kv):match("^(%l+)=([%d.]+)$")
+  if not k then return end
+  local t = {}
+  for a, b in (settings.drone or ""):gmatch("(%w+)=([%d.]+)") do if a ~= k then t[#t + 1] = a .. "=" .. b end end
+  t[#t + 1] = k .. "=" .. n
+  settings.drone = table.concat(t, ";")
+  saveSettings()
+  for _, w in ipairs({table.unpack(windows)}) do if w.drone then coffee.draw(w) end end
+end
 function on.hd_keyup(_, k) if focus and focus.keyup then focus:keyup(k) end end
 function on.hd_close()
   mouseAt = nil
@@ -2266,6 +2279,7 @@ end
 -- a disk was put in or taken out
 local function disks(name) return function(_, address, kind)
   if kind ~= "filesystem" then return end
+  if name == "removed" and coffee.lost() then notify("Диск системи від'єднано", "Поверни його або перезапусти комп'ютер", "settings") end
   if name == "added" then
     for _, d in ipairs(fs.disks()) do if d.address == address then notify("Під'єднано диск", d.name, "files") end end
   end

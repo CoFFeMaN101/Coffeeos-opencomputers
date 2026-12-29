@@ -51,7 +51,7 @@ file 6179 8afa2226 os/coffee/apps/tetris.lua coffee/apps/tetris.lua
 file 4744 1e7d27ac os/coffee/apps/todo.lua coffee/apps/todo.lua
 file 8661 72ff2b62 1.21.1/coffee/apps/turret.lua coffee/apps/turret.lua
 file 977 d663934b 1.21.1/coffee/apps/view.lua coffee/apps/view.lua
-file 16003 350d36c2 os/coffee/apps/web.lua coffee/apps/web.lua
+file 16003 350d36c2 1.21.1/coffee/apps/web.lua coffee/apps/web.lua
 file 8727 eee5cfe8 os/coffee/apps/words.lua coffee/apps/words.lua
 file 4 9b07d140 1.21.1/coffee/version coffee/version
 file 114799 cbc532c5 1.21.1/init.lua init.lua

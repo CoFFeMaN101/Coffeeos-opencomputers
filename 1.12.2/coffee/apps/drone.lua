@@ -3,7 +3,7 @@ local v, theme = C.v, C.theme
 
 -- the eyes of a drone; flying itself is done by the mod
 return {name = "Дрон", color = 0x5B6B86, new = function()
-  local w = {w = 720, h = 640, least = {700, 610}, every = 2, page = 1}
+  local w = {w = 720, h = 640, least = {700, 610}, every = 2, page = 1, drone = true}
   local FAR = {250, 500, 1000, 2000, 5000} -- the last one: as far as the antenna reaches
   local was = {}
   -- key, name, what it can be, how it is written
@@ -112,7 +112,7 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
     end
     local hy = y + height - 100
     v.line(x + 18, hy - 8, x + width - 18, hy - 8, theme.line, 1)
-    for i, t in ipairs {"W A S D — летіти, мишка — дивитись, пробіл і Shift — вище й нижче, Ctrl — швидше", "H — додому, M — карта на весь екран (клацни, і полетить туди), N — нічне бачення, Esc — вийти", "F — акро, E — підібрати або скинути вантаж, B — скинути запалений ТНТ", "Зарядник OpenComputers поруч (з редстоуном) заряджає дрон сам"} do v.text(x + 18, hy + (i - 1) * 24, C.fit(t, width - 36, 14), theme.dim, 14) end
+    for i, t in ipairs {"F міняє «Кіно» на FPV. Кіно: W A S D і стрілки, кнопки мишкою, 1 сісти, 2 додому, 3 режими, R фото", "FPV: W A S D і мишка, пробіл і Shift — вище й нижче, Ctrl — швидше, H — додому, 1 звичайний, 2 акро", "M — карта, N — нічне бачення, E — вантаж, B — запалений ТНТ, Esc — вийти", "Зарядник OpenComputers поруч (з редстоуном) заряджає дрон сам"} do v.text(x + 18, hy + (i - 1) * 24, C.fit(t, width - 36, 14), theme.dim, 14) end
   end
 
   local function options(x, y, width)
@@ -141,6 +141,14 @@ return {name = "Дрон", color = 0x5B6B86, new = function()
       v.circle(nx + (on and 34 or 12), oy + 12, 9, 0xFFFFFF)
       v.text(nx + 56, oy + 3, C.fit(o[2], width - 460 - 64, 14), theme.text, 14)
       C.hit(w, nx - 4, oy - 4, width - 462, 32, function() set(o[1], on and 0 or 1) end)
+    end
+    -- numbers with a step; in the air they are under the three dots
+    for i, o in ipairs {{"rth", "Висота повернення", 30, 10, 100, 10, " м"}, {"ceil", "Попередити, коли вище", 120, 30, 250, 10, " м"}, {"crit", "Критичний заряд", 10, 5, 30, 5, "%"}, {"low", "Малий заряд", 25, 10, 50, 5, "%"}} do
+      local n, oy = get(o[1], o[3]), y + 196 + (i - 1) * 60
+      v.text(nx, oy, o[2], theme.text, 15, "bold")
+      C.press(w, nx, oy + 23, 34, 30, "−", function() set(o[1], string.format("%d", math.max(o[4], n - o[6]))) end, theme.title, theme.text)
+      C.middle(nx + 34, oy + 23, 86, 30, string.format("%d", n) .. o[7], theme.text, 16)
+      C.press(w, nx + 120, oy + 23, 34, 30, "+", function() set(o[1], string.format("%d", math.min(o[5], n + o[6]))) end, theme.title, theme.text)
     end
   end
 

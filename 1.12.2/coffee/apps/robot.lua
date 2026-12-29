@@ -67,6 +67,20 @@ return {name = "Робот", color = 0x4BA88A, new = function()
     if not ok and (what == "home" or what == "name") then C.message("Не вийшло", why) end
     C.draw(w)
   end
+  local function unload(r)
+    local ok, why = C.monitor("unloadRobot", r.id)
+    if not ok then C.message("Не вийшло", why) end
+    C.draw(w)
+  end
+  -- a row of buttons over the whole width; the shares make one together
+  local function row(x, y, width, h, list)
+    local free = width - 6 * (#list - 1)
+    for _, b in ipairs(list) do
+      local bw = free * b[2] // 1
+      C.press(w, x, y, bw, h, b[1], b[3], b[4] and theme.accent or theme.field, b[4] and 0xFFFFFF or theme.text)
+      x = x + bw + 6
+    end
+  end
   local function rename(r) C.ask {title = "Робот", text = "Як його назвати?", input = r.name, done = function(n) if n:find("%S") then tell(r, "name", n) end end} end
   -- where it goes when it is done
   local function home(r) return r.plug and "Дім: зарядник " .. r.plug or "Дім: зарядника не показано" end
@@ -141,18 +155,22 @@ return {name = "Робот", color = 0x4BA88A, new = function()
       v.text(cx, cy + 250, C.fit(home(r) .. ". " .. chest(r), cw, 14), theme.dim, 14)
       local j = JOBS[r.job] or {r.job, "", nil, nil, nil, theme.accent}
       v.fill(cx, cy, cw, 190, theme.title, 1, 14)
-      v.text(cx + 20, cy + 18, j[1], theme.text, 24, "bold")
-      v.text(cx + 20, cy + 52, r.job == "forest" and "Рядів: " .. r.l .. (r.rounds > 0 and ", обходів: " .. r.rounds or "") or r.job == "way" and "До зарядника" .. (r.plug and " " .. r.plug or "") or r.job == "wall" and string.format("%d на %d блоків", r.l, r.h) or string.format("%d на %d, %s %d", r.l, r.w, r.job == "pit" and "глибина" or "висота", r.h), theme.dim, 15)
+      v.text(cx + 20, cy + 18, r.haul and "Вивантаження" or j[1], theme.text, 24, "bold")
+      v.text(cx + 20, cy + 52, r.job == "forest" and "Рядів: " .. r.l .. (r.rounds > 0 and ", обходів: " .. r.rounds or "") or r.haul and "Скриня " .. (r.chest or "") or r.job == "way" and "До зарядника" .. (r.plug and " " .. r.plug or "") or r.job == "wall" and string.format("%d на %d блоків", r.l, r.h) or string.format("%d на %d, %s %d", r.l, r.w, r.job == "pit" and "глибина" or "висота", r.h), theme.dim, 15)
       v.text(cx + 20, cy + 84, C.fit(r.paused and "Пауза" or r.note, cw - 40, 17, "bold"), r.held and theme.red or r.paused and theme.accent2 or theme.green, 17, "bold")
       if r.job ~= "forest" and r.job ~= "way" then
         v.fill(cx + 20, cy + 116, cw - 40, 8, theme.line, 1, 4)
         if r.done > 0.02 then v.fill(cx + 20, cy + 116, (cw - 40) * math.min(1, r.done), 8, j[6], 1, 4) end
       end
-      C.press(self, cx + 20, cy + 138, 130, 36, r.paused and "Далі" or "Пауза", function() tell(r, r.paused and "go" or "pause") end)
-      if r.job ~= "way" then C.press(self, cx + 160, cy + 138, 130, 36, "Додому", function() tell(r, "home") end, theme.field, theme.text) end
-      C.press(self, cx + 300, cy + 138, 170, 36, "Скасувати роботу", function()
+      local list = {{r.paused and "Далі" or "Пауза", 0.19, function() tell(r, r.paused and "go" or "pause") end, true}}
+      if r.job ~= "way" then
+        list[2] = {"Додому", 0.19, function() tell(r, "home") end}
+        if C.can("unloadRobot") and r.job ~= "wall" and r.job ~= "fill" and r.job ~= "walls" then list[3] = {"У скриню", 0.22, function() unload(r) end} end
+      end
+      list[#list + 1] = {"Скасувати роботу", 0.4, function()
         C.ask {title = r.name, text = "Скасувати роботу? Він зупиниться там, де стоїть, і лишиться в цьому списку.", ok = "Скасувати", danger = true, done = function() tell(r, "forget") end}
-      end, theme.field, theme.text)
+      end}
+      row(cx + 20, cy + 138, cw - 40, 36, list)
       local _, reach = C.monitor("getAntenna")
       v.text(cx, cy + 208, "Комп'ютер можна вимкнути, робот працює сам.", theme.dim, 14)
       v.text(cx, cy + 228, tonumber(reach) and string.format("До %d м від монітора він копає й без тебе, далі лише поки ти поруч.", reach) or "Головне, щоб ти був недалеко.", theme.dim, 14)
@@ -188,15 +206,16 @@ return {name = "Робот", color = 0x4BA88A, new = function()
       C.hit(self, cx - 4, py, cw, 34, function() lights = not lights C.draw(self) end)
     end
     local by = y + height - 52
-    C.press(self, cx, by, 150, 38, "До роботи", function()
+    local list = {{"До роботи", 0.25, function()
       local s = self.sizes[self.job]
       local ok, why = C.monitor("robotJob", r.id, self.job, s[1], s[2], s[3], lights)
       if not ok then C.message("Робот не поїхав", why or "Не вийшло") end
       C.draw(self)
-    end)
-    C.press(self, cx + 158, by, 100, 38, "Додому", function() tell(r, "home") end, theme.field, theme.text)
-    C.press(self, cx + 266, by, 90, 38, "Назва…", function() rename(r) end, theme.field, theme.text)
-    C.press(self, cx + 364, by, 124, 38, "Інструменти", function() self.bag = r.id C.draw(self) end, theme.field, theme.text)
+    end, true}, {"Додому", 0.17, function() tell(r, "home") end}}
+    if C.can("unloadRobot") then list[3] = {"У скриню", 0.19, function() unload(r) end} end
+    list[#list + 1] = {"Назва…", 0.15, function() rename(r) end}
+    list[#list + 1] = {"Інструменти", 0.24, function() self.bag = r.id C.draw(self) end}
+    row(cx, by, cw, 38, list)
     v.text(cx, by - 40, C.fit("Позаду нього постав скриню, поруч зарядник. Скрині й механізми він не чіпає.", cw, 13), theme.dim, 13)
     v.text(cx, by - 22, C.fit(home(r) .. ". " .. chest(r), cw, 13), theme.dim, 13)
   end
